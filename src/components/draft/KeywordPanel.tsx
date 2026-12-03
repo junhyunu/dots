@@ -229,18 +229,13 @@ export default function KeywordPanel({ experience, onStory, onMatch }: { experie
           </section>
 
           {primaryId ? (
-            // 별은 첫 줄 높이(1lh)의 가운데에 (스토리 화면 안내와 같은 정렬)
-            <p className="flex items-start gap-1.5 text-sm text-ink-soft">
-              <span className="flex h-[1lh] shrink-0 items-center">
-                <Star className="size-3.5 fill-primary text-primary-text" aria-hidden />
-              </span>
-              <span>
-                대표 키워드는 대표 역량({competencyName(primaryId)})의 키워드예요. 바꾸려면{" "}
-                <button type="button" onClick={onMatch} className="cursor-pointer font-semibold text-primary-text underline underline-offset-2">
-                  역량 연결
-                </button>
-                에서 대표 역량을 바꿔 주세요.
-              </span>
+            // 별·파란 글자 없이 (2026-12-03 사용자 결정). [역량 연결]은 밑줄·굵기로 눌리는 곳임을 보인다
+            <p className="text-sm text-ink-soft">
+              대표 키워드는 대표 역량({competencyName(primaryId)})의 키워드예요. 바꾸려면{" "}
+              <button type="button" onClick={onMatch} className="cursor-pointer font-semibold text-ink underline underline-offset-2">
+                역량 연결
+              </button>
+              에서 대표 역량을 바꿔 주세요.
             </p>
           ) : (
             // 완성한 경험에서 대표를 뺀 경우: "(없음)의 키워드" 대신 지금 상태와 할 일을 알려 준다
