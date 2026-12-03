@@ -2,7 +2,7 @@
 // 스토리 완성: STAR 원고 → 소제목 + 문단의 자기소개서 글.
 // 흐름: 옵션(문항·글자 수, 선택) → 부족한 생각·의도·감정이 있으면 추가 질문 → 글 생성 → 수정·다시 생성·복사
 import { useEffect, useRef, useState } from "react";
-import { Check, CheckCircle2, Copy, Home, PenLine, Plus, RefreshCw, Star as StarIcon, Trash2 } from "lucide-react";
+import { Check, CheckCircle2, Copy, Home, PenLine, Plus, RefreshCw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { generate } from "@/lib/api";
 import type { HistoryItem } from "@/lib/ai/contract";
@@ -131,13 +131,8 @@ function StoryOptions({ experience, onCreated, onCancel }: { experience: Experie
       </fieldset>
 
       {rep && (
-        <p className="flex items-start gap-1.5 text-sm text-ink-soft">
-          {/* 별은 첫 줄 높이(1lh)의 가운데에 (역량 키워드 화면 안내와 같은 정렬) */}
-          <span className="flex h-[1lh] shrink-0 items-center">
-            <StarIcon className="size-3.5 fill-primary text-primary-text" aria-hidden />
-          </span>
-          <span>소제목은 역량 키워드를 바탕으로 제안해요. 문항이 없으면 대표 키워드 ‘{rep.keyword}’를 써요.</span>
-        </p>
+        // 별 없이 글자만 (역량 키워드 화면 안내와 같게, 2026-12-03 사용자 결정)
+        <p className="text-sm text-ink-soft">소제목은 역량 키워드를 바탕으로 제안해요. 문항이 없으면 대표 키워드 ‘{rep.keyword}’를 써요.</p>
       )}
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
