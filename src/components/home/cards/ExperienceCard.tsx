@@ -12,7 +12,14 @@ import type { StarFormat } from "@/lib/export/download";
 import type { CompetencyId } from "@/lib/domain/types";
 import { href } from "@/lib/mode";
 
-const workHref = (id: string, step?: string) => href(`/work?id=${encodeURIComponent(id)}${step ? `&step=${step}` : ""}`);
+/** 역량 이름 + 이/가 (받침 있으면 "이": 문제 해결이, 없으면 "가": 몰입 동기가) */
+function withSubject(name: string) {
+  const code = name.charCodeAt(name.length - 1) - 0xac00;
+  const batchim = code >= 0 && code <= 11171 && code % 28 !== 0;
+  return `${name}${batchim ? "이" : "가"}`;
+}
+
+const workHref =(id: string, step?: string) => href(`/work?id=${encodeURIComponent(id)}${step ? `&step=${step}` : ""}`);
 
 function Cell({ title, icon: Icon, children, className = "", emphasis = false, badge }: {
   title: string; icon: typeof Flag; children: React.ReactNode; className?: string; emphasis?: boolean;
@@ -136,6 +143,7 @@ export default function ExperienceCard({ item, competencyId }: { item: ShowcaseE
   const primary = item.matches.find((m) => m.role === "primary");
   const secondaries = item.matches.filter((m) => m.role === "secondary");
   const highlighted = new Set(match?.actionRefs ?? []);
+  const onCount = item.star.actions.filter((_, i) => highlighted.has(i)).length;
 
   const copy = async () => {
     if (await copyText(starText(item.basic.title, item.star))) {
@@ -260,6 +268,11 @@ export default function ExperienceCard({ item, competencyId }: { item: ShowcaseE
         <h4 className="mt-6 mb-3 flex items-center gap-2 font-semibold">
           <Footprints className="size-4 text-ink-faint" aria-hidden />
           행동
+          {onCount > 0 && (
+            <span className="text-sm font-normal text-ink-faint">
+              {withSubject(competency(competencyId).name)} 드러난 행동 {onCount}개
+            </span>
+          )}
         </h4>
         <ol className="divide-y divide-line overflow-hidden rounded-xl border border-line">
           {item.star.actions.map((a, i) => {
@@ -277,7 +290,7 @@ export default function ExperienceCard({ item, competencyId }: { item: ShowcaseE
                 <div className="min-w-0">
                   <p className="font-semibold">
                     {a.label}
-                    {on && <span className="ml-2 align-middle text-xs font-medium text-ink-soft">· {competency(competencyId).name}</span>}
+                    {on && <span className="sr-only"> ({withSubject(competency(competencyId).name)} 드러난 행동)</span>}
                   </p>
                   <p className="mt-0.5 text-[15px] leading-relaxed text-ink-soft">{a.body}</p>
                 </div>
