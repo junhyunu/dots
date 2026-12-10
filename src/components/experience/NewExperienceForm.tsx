@@ -81,10 +81,13 @@ export default function NewExperienceForm() {
             </span>
           </p>
         </div>
-        <Button type="submit" disabled={!values.title.trim()} className="w-full sm:w-auto">
-          질문 시작하기
-          <ArrowRight className="size-4" aria-hidden />
-        </Button>
+        {/* PC는 오른쪽 끝: 작업 화면의 다른 "다음" 버튼과 같은 자리 (2026-12-10 사용자 결정). 휴대폰은 전체 폭 */}
+        <div className="flex sm:justify-end">
+          <Button type="submit" disabled={!values.title.trim()} className="w-full sm:w-auto">
+            질문 시작하기
+            <ArrowRight className="size-4" aria-hidden />
+          </Button>
+        </div>
       </form>
     </section>
   );
