@@ -171,8 +171,8 @@ export default function ExperienceWorkspace({ experience, initialStep }: { exper
                     current
                       ? "border-primary font-semibold text-primary-text"
                       : locked
-                        ? "border-transparent text-placeholder"
-                        : "border-transparent text-ink-soft hover:text-ink disabled:text-placeholder"
+                        ? "border-transparent text-disabled"
+                        : "border-transparent text-ink-soft hover:text-ink disabled:text-disabled"
                   }`}
                 >
                   {done && <Check className="size-4" aria-hidden />}

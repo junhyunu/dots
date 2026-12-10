@@ -7,11 +7,11 @@ import { Loader2 } from "lucide-react";
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "danger-solid";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-primary-fill text-on-primary disabled:bg-subtle disabled:text-placeholder",
-  secondary: "border border-line-strong bg-surface text-ink disabled:text-placeholder",
-  ghost: "text-ink-soft hover:text-ink disabled:text-placeholder",
+  primary: "bg-primary-fill text-on-primary disabled:bg-subtle disabled:text-disabled",
+  secondary: "border border-line-strong bg-surface text-ink disabled:text-disabled",
+  ghost: "text-ink-soft hover:text-ink disabled:text-disabled",
   danger: "text-danger",
-  "danger-solid": "bg-danger text-white dark:text-bg disabled:bg-subtle disabled:text-placeholder",
+  "danger-solid": "bg-danger text-white dark:text-bg disabled:bg-subtle disabled:text-disabled",
 };
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {

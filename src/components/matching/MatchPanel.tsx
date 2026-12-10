@@ -131,7 +131,7 @@ export default function MatchPanel({ experience, onKeyword }: { experience: Expe
                             title={blocked ? `보조 역량은 최대 ${MAX_SECONDARY_COMPETENCIES}개예요` : undefined}
                             aria-describedby={blocked ? "secondary-full" : undefined}
                             onClick={() => setMatchRole(id, c.id, o.value)}
-                            className={`min-h-10 cursor-pointer whitespace-nowrap rounded-[8px] px-2 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:text-placeholder ${
+                            className={`min-h-10 cursor-pointer whitespace-nowrap rounded-[8px] px-2 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:text-disabled ${
                               active ? "bg-surface text-ink shadow-[0_1px_3px_rgb(23_23_23/0.12)]" : "text-ink-faint hover:text-ink"
                             }`}
                           >
