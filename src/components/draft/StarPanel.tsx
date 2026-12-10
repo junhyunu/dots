@@ -222,9 +222,12 @@ export default function StarPanel({ experience }: { experience: Experience }) {
           <p className="mt-1 text-sm text-ink-soft">답변에 없는 수치·성과·감정은 넣지 않았어요. 블록마다 직접 고치거나 다시 생성할 수 있어요.</p>
         </div>
         {star && (
+          // 테두리 없는 글자 버튼 (2026-12-10 사용자 결정). 누르는 영역은 그대로(터치 44px·마우스 40px),
+          // 글자 끝을 카드 끝에 맞추려고 안쪽 여백만큼 양옆을 뺀다 (PC = 오른쪽, 줄이 꺾이는 휴대폰 = 왼쪽)
           <Button
-            variant="secondary"
+            variant="ghost"
             size="sm"
+            className="-mx-4"
             loading={status?.state === "loading"}
             onClick={async () => {
               const ok = !star.edited || (await confirmAction({ title: "원고 전체를 다시 생성할까요?", body: "직접 고친 내용이 사라져요.", confirmLabel: "다시 생성" }));
