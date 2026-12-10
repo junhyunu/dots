@@ -50,6 +50,9 @@ export interface StageLog {
   /** 단계가 끝날 때 보여주는 "AI가 이해한 내용" */
   summary: string | null;
   summaryEdited: boolean;
+  /** 요약이 어떤 답을 보고 만들어졌는지 (`answersSignature`). 답이 이와 달라지면 "요약 다시 만들기"를 권한다.
+   *  예전 데이터에는 없고, 끝난 단계의 답을 처음 고칠 때 고치기 전 답으로 채운다 (2026-12-10) */
+  summaryBasis?: string;
 }
 
 export interface Interview {

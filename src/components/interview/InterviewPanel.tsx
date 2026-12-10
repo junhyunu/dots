@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { STAGES } from "@/lib/domain/stages";
 import type { Experience } from "@/lib/domain/types";
-import RoundCard from "./RoundCard";
+import DoneAnswers from "./DoneAnswers";
 import SummaryCard from "./SummaryCard";
 import ActiveStage from "./ActiveStage";
 import FinalCheck from "./FinalCheck";
@@ -71,8 +71,7 @@ export default function InterviewPanel({ experience }: { experience: Experience 
             </Step>
           );
 
-        // 끝난 단계: 접어 두고, 펼치면 답과 요약을 고칠 수 있다
-        let n = 0;
+        // 끝난 단계: 접어 두고, 펼치면 요약을 맨 위에, 답은 접힌 묶음으로 (펼쳐서 고치기)
         return (
           <Step key={def.id} state="done" first={first} last={false} dy={DONE_DY}>
             <details className="group rounded-2xl border border-line bg-surface">
@@ -82,19 +81,13 @@ export default function InterviewPanel({ experience }: { experience: Experience 
                   {def.name}
                   <span className="sr-only"> (완료)</span>
                 </span>
-                <span className="min-w-0 flex-1 truncate text-sm text-ink-soft">{log.summary}</span>
+                {/* 펼치면 아래 요약 상자와 같은 글이라 숨긴다 */}
+                <span className="min-w-0 flex-1 truncate text-sm text-ink-soft group-open:invisible">{log.summary}</span>
                 <ChevronDown className="size-4 shrink-0 text-ink-faint transition-transform duration-150 group-open:rotate-180" aria-hidden />
               </summary>
               <div className="space-y-6 border-t border-line px-4 py-5 sm:px-6">
                 {log.summary && <SummaryCard experienceId={id} stage={def.id} summary={log.summary} edited={log.summaryEdited} />}
-                {log.rounds.map((r) => {
-                  const start = n + 1;
-                  n += r.items.length;
-                  return (
-                    <RoundCard key={r.id} experienceId={id} round={r} startNumber={start} label={r.kind === "followup" ? "추가 질문" : undefined} />
-                  );
-                })}
-                <p className="text-sm text-ink-faint">여기서 고친 답은 원고를 다시 생성할 때 반영돼요.</p>
+                <DoneAnswers experienceId={id} rounds={log.rounds} />
               </div>
             </details>
           </Step>

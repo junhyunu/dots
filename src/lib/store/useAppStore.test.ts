@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { experience, kw, match } from "@/test/factory";
 import type { Experience } from "@/lib/domain/types";
+import { summaryStale } from "@/lib/domain/summary";
 import { useAppStore } from "./useAppStore";
 
 const store = () => useAppStore.getState();
@@ -173,5 +174,56 @@ describe("경험 목록 순서 (최신 경험이 맨 앞)", () => {
     expect(store().experienceOrder).toEqual(["recent", "old"]);
     expect(exp("recent").status).toBe("matching");
     expect(store().schemaVersion).toBe(3);
+  });
+});
+
+describe("끝난 단계의 답을 고치면 요약 다시 만들기를 권한다 (CLAUDE.md 2절 3번)", () => {
+  /** 상황 단계에 답 하나와 요약이 있는 경험. 기준(summaryBasis)이 없는 예전 데이터 모양 */
+  function seedStage(summaryEdited = false) {
+    const base = experience();
+    const situation = {
+      status: "done" as const,
+      rounds: [{ id: "r1", kind: "initial" as const, submittedAt: "x", reviewed: true, closedByUser: false, items: [{ id: "i1", question: "Q", answer: "처음 답", skipped: false }] }],
+      summary: "처음 요약",
+      summaryEdited,
+    };
+    seed({ interview: { ...base.interview, stages: { ...base.interview.stages, situation } } });
+  }
+  const log = () => exp().interview.stages.situation;
+
+  it("답을 고치면 요약이 지금 답과 달라졌다고 본다", () => {
+    seedStage();
+    expect(summaryStale(log())).toBe(false);
+    store().updateAnswer("exp-1", "r1", "i1", "고친 답");
+    expect(summaryStale(log())).toBe(true);
+  });
+
+  it("고쳤다가 처음대로 되돌리면 권하지 않는다", () => {
+    seedStage();
+    store().updateAnswer("exp-1", "r1", "i1", "고친 답");
+    store().updateAnswer("exp-1", "r1", "i1", "처음 답 ");
+    expect(summaryStale(log())).toBe(false);
+  });
+
+  it("'기억 안 남'으로 바꿔도 달라진 것으로 본다", () => {
+    seedStage();
+    store().toggleSkip("exp-1", "r1", "i1");
+    expect(summaryStale(log())).toBe(true);
+  });
+
+  it("다시 만든 요약으로 바꾸면 권하지 않고, 직접 수정함 표시도 지운다", () => {
+    seedStage(true);
+    store().updateAnswer("exp-1", "r1", "i1", "고친 답");
+    store().replaceStageSummary("exp-1", "situation", "새 요약");
+    expect(log().summary).toBe("새 요약");
+    expect(log().summaryEdited).toBe(false);
+    expect(summaryStale(log())).toBe(false);
+  });
+
+  it("답을 고친 뒤 요약을 직접 고쳐도 더 권하지 않는다", () => {
+    seedStage();
+    store().updateAnswer("exp-1", "r1", "i1", "고친 답");
+    store().editStageSummary("exp-1", "situation", "직접 맞춘 요약");
+    expect(summaryStale(log())).toBe(false);
   });
 });

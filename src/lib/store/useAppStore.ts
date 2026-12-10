@@ -20,6 +20,7 @@ import {
 } from "@/lib/domain/types";
 import { alignKeywords, mergeKeywords, missingKeywordComps } from "@/lib/domain/keywords";
 import { MAX_SECONDARY_COMPETENCIES, STAGE_ORDER, nextStage } from "@/lib/domain/stages";
+import { answersSignature } from "@/lib/domain/summary";
 import { migrate } from "./migrations";
 import { DEMO } from "@/lib/mode";
 
@@ -43,6 +44,8 @@ interface Actions {
   /** AI 검토 결과 반영: 요약 갱신, 라운드 검토 완료, 필요하면 추가 질문 라운드 */
   applyReview: (id: string, stage: StageId, roundId: string, summary: string, followups: NewQuestion[]) => void;
   editStageSummary: (id: string, stage: StageId, summary: string) => void;
+  /** 고친 답으로 AI가 다시 만든 요약으로 바꾼다 (직접 고친 요약도 덮어씀) */
+  replaceStageSummary: (id: string, stage: StageId, summary: string) => void;
   advanceStage: (id: string, stage: StageId) => void;
   finishFinalCheck: (id: string) => void;
   markFinalCheckEmpty: (id: string) => void;
@@ -123,6 +126,17 @@ function newRound(kind: QARound["kind"], questions: NewQuestion[]): QARound {
   };
 }
 
+/** 끝난 단계의 답을 처음 고칠 때, 고치기 전 답을 요약의 기준으로 남긴다 (기준이 없던 예전 데이터용) */
+function keepSummaryBasis(exp: Experience, roundId: string) {
+  for (const s of STAGE_ORDER) {
+    const log = exp.interview.stages[s];
+    if (log.rounds.some((r) => r.id === roundId)) {
+      if (log.summary && log.summaryBasis === undefined) log.summaryBasis = answersSignature(log);
+      return;
+    }
+  }
+}
+
 /** 라운드를 어디서든(단계, 전체 점검, 스토리 추가 질문) 찾는다 */
 function findRound(exp: Experience, roundId: string): QARound | undefined {
   for (const s of STAGE_ORDER) {
@@ -199,13 +213,17 @@ export const useAppStore = create<Store>()(
         updateAnswer: (id, roundId, itemId, answer) =>
           edit(id, (e) => {
             const item = findRound(e, roundId)?.items.find((i) => i.id === itemId);
-            if (item) item.answer = answer;
+            if (!item) return;
+            keepSummaryBasis(e, roundId);
+            item.answer = answer;
           }),
 
         toggleSkip: (id, roundId, itemId) =>
           edit(id, (e) => {
             const item = findRound(e, roundId)?.items.find((i) => i.id === itemId);
-            if (item) item.skipped = !item.skipped;
+            if (!item) return;
+            keepSummaryBasis(e, roundId);
+            item.skipped = !item.skipped;
           }),
 
         submitRound: (id, roundId, closedByUser = false) =>
@@ -224,12 +242,24 @@ export const useAppStore = create<Store>()(
             log.summary = summary;
             log.summaryEdited = false;
             if (followups.length) log.rounds.push(newRound("followup", followups));
+            log.summaryBasis = answersSignature(log);
           }),
 
         editStageSummary: (id, stage, summary) =>
           edit(id, (e) => {
-            e.interview.stages[stage].summary = summary;
-            e.interview.stages[stage].summaryEdited = true;
+            const log = e.interview.stages[stage];
+            log.summary = summary;
+            log.summaryEdited = true;
+            // 답을 고친 뒤 요약을 직접 맞췄으면 더 권하지 않는다
+            log.summaryBasis = answersSignature(log);
+          }),
+
+        replaceStageSummary: (id, stage, summary) =>
+          edit(id, (e) => {
+            const log = e.interview.stages[stage];
+            log.summary = summary;
+            log.summaryEdited = false;
+            log.summaryBasis = answersSignature(log);
           }),
 
         advanceStage: (id, stage) =>
