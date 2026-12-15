@@ -255,7 +255,7 @@ export default function StarPanel({ experience }: { experience: Experience }) {
           <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end">
             {/* 원고를 직접 고친 적이 있을 때만 (2026-12-15 사용자 결정). 내려받기 안내는 경험 완성 안내에만 둔다 */}
             {experience.status !== "drafting" && star.edited && (
-              <p className="ps-4 text-sm text-ink-faint sm:mr-auto">원고를 고쳤다면 역량 키워드·연결도 다시 생성해 보세요.</p>
+              <p className="ps-3 text-sm text-ink-faint sm:mr-auto">원고를 고쳤다면 역량 키워드·연결도 다시 생성해 보세요.</p>
             )}
             {experience.status === "drafting" && (
               <Button className="shrink-0 whitespace-nowrap" onClick={() => confirmStar(id)}>

@@ -248,7 +248,7 @@ function StoryFlow({ experience, story }: { experience: Experience; story: Story
   const textTop = "sm:pt-[calc((2.75rem-1lh)/2)] sm:pointer-fine:pt-[calc((2.5rem-1lh)/2)]";
   const header = (
       <div
-        className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 text-sm text-ink-soft sm:grid-cols-[auto_minmax(0,28em)_auto_auto_minmax(0,1fr)_auto] sm:items-start ${written ? "-mt-1 pb-3" : "ps-4"}`}
+        className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 text-sm text-ink-soft sm:grid-cols-[auto_minmax(0,28em)_auto_auto_minmax(0,1fr)_auto] sm:items-start ${written ? "-mt-1 pb-3" : "ps-3"}`}
       >
         <span className={`col-start-1 row-start-1 font-medium text-ink sm:mr-1.5 ${textTop}`}>문항</span>
         <p className={`col-span-2 row-start-2 text-ink sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:text-ink-soft ${textTop}`}>

@@ -123,7 +123,7 @@ export default function MatchPanel({ experience, onKeyword }: { experience: Expe
           <div>
             {/* 연결 현황: 규칙(대표 1·보조 최대 2)을 숫자로 늘 보여 주고, 보조가 차면 바꾸는 법을 뒤에 붙인다.
                 상자가 나타났다 사라지지 않아 아래 카드가 밀리지 않는다 */}
-            <p className="ps-4 pt-2 text-sm text-ink-faint">
+            <p className="ps-3 pt-2 text-sm text-ink-faint">
               대표 <b className="font-semibold text-ink-soft tabular-nums">{primary ? 1 : 0}/1</b>
               {" · "}보조 <b className="font-semibold text-ink-soft tabular-nums">{secondaryCount}/{MAX_SECONDARY_COMPETENCIES}</b>
               {secondaryCount >= MAX_SECONDARY_COMPETENCIES && (
