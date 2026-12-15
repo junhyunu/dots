@@ -90,7 +90,7 @@ export default function ActiveStage({ experience, stage }: { experience: Experie
   );
 
   return (
-    <section ref={sectionRef} tabIndex={-1} aria-labelledby={`stage-${stage}`} className="scroll-mt-[calc(var(--top-offset)+5rem)] rounded-2xl border border-line bg-surface p-4 focus:outline-none sm:p-5 lg:scroll-mt-[calc(var(--top-offset)+2rem)]">
+    <section ref={sectionRef} tabIndex={-1} aria-labelledby={`stage-${stage}`} className="scroll-mt-[calc(var(--top-offset)+5rem)] rounded-xl border border-line bg-surface p-4 focus:outline-none sm:p-5 lg:scroll-mt-[calc(var(--top-offset)+2rem)]">
       <header className="mb-5">
         <p className="text-sm font-semibold text-primary-text">{def.name}</p>
         <h2 id={`stage-${stage}`} className="mt-0.5 text-lg font-bold break-keep sm:text-xl">
@@ -114,9 +114,9 @@ export default function ActiveStage({ experience, stage }: { experience: Experie
           </div>
         ))}
 
-      <TaskState status={questionsStatus} loadingText="이 경험에 맞는 질문을 만들고 있어요" />
+      <TaskState status={questionsStatus} loadingText="이 경험에 맞는 질문을 만들고 있어요" inCard />
       <div ref={reviewRef} tabIndex={-1} className="scroll-mt-[calc(var(--top-offset)+5rem)] focus:outline-none">
-        <TaskState status={reviewStatus} loadingText="답변을 읽고 빈 곳을 찾고 있어요" />
+        <TaskState status={reviewStatus} loadingText="답변을 읽고 빈 곳을 찾고 있어요" inCard />
       </div>
 
       {open && (

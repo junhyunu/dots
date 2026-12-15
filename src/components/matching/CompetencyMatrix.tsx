@@ -31,7 +31,7 @@ function ExperienceTile({ row, onOpen }: { row: Row; onOpen: () => void }) {
       <button
         type="button"
         onClick={onOpen}
-        className="press flex h-full w-full cursor-pointer flex-col items-start gap-1.5 rounded-xl border border-line bg-surface p-4 text-left"
+        className="press flex h-full w-full cursor-pointer flex-col items-start gap-1.5 rounded-lg border border-line bg-surface p-4 text-left"
       >
         <span
           className={`rounded-md border px-1.5 py-0.5 text-xs font-semibold ${primary ? "border-line-strong bg-surface text-primary-text" : "border-transparent bg-subtle text-ink-soft"}`}
@@ -82,7 +82,7 @@ export default function CompetencyMatrix() {
     return (
       <div className="space-y-6">
         {header}
-        <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
+        <div className="rounded-xl border border-dashed border-line-strong bg-surface p-8 text-center">
           <p className="text-ink-soft">아직 완성한 경험이 없어요. 경험을 정리하고 마지막 ‘역량 키워드’ 단계에서 완성해 주세요.</p>
           <Button className="mt-4" onClick={() => setView("new")}>
             <Plus className="size-4" aria-hidden />새 경험 정리하기
@@ -124,8 +124,8 @@ export default function CompetencyMatrix() {
           const primaries = rows.filter((r) => r.match.role === "primary").length;
           return (
             // 처음엔 모두 접힘(다 열려 있으면 역량끼리 구분이 안 됨, 사용자 결정). 여러 칸을 함께 열 수 있고, 열린 칸은 테두리를 진하게 해 역량 경계를 보여 준다
-            <details key={c.id} id={sectionId(c.id)} className="group scroll-mt-[calc(var(--top-offset)+5rem)] rounded-2xl border border-line bg-subtle open:border-ink-faint/40 lg:scroll-mt-[calc(var(--top-offset)+2rem)]">
-              <summary className="flex min-h-14 cursor-pointer list-none items-start gap-3 rounded-2xl px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
+            <details key={c.id} id={sectionId(c.id)} className="group scroll-mt-[calc(var(--top-offset)+5rem)] rounded-xl border border-line bg-subtle open:border-ink-faint/40 lg:scroll-mt-[calc(var(--top-offset)+2rem)]">
+              <summary className="flex min-h-14 cursor-pointer list-none items-start gap-3 rounded-xl px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-2">
                     {/* 역량 이름은 제목(h2): 화면 읽기 프로그램의 제목 이동으로 역량을 오갈 수 있게 */}
@@ -144,7 +144,7 @@ export default function CompetencyMatrix() {
               </summary>
               <div className="px-4 pb-4 sm:px-5 sm:pb-5">
                 {rows.length === 0 ? (
-                  <div className="flex flex-col gap-3 rounded-xl border border-dashed border-line-strong bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-3 rounded-lg border border-dashed border-line-strong bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
                     {/* 홈 빈 역량 안내처럼 질문과 덧붙임을 두 줄로, 버튼은 줄어들거나 줄바꿈되지 않게 */}
                     <p className="text-[15px] break-keep text-ink-soft">
                       {c.hint}

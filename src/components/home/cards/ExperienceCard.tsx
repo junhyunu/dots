@@ -1,9 +1,9 @@
 "use client";
-// 경험 결과물 카드 (앞에 나온 카드). 왼쪽: 시기·역할·버튼·대표/보조 역량 / 오른쪽: Summary + STAR 칸들.
-// 선택한 역량의 장면과 관련 행동을 강조한다.
+// 경험 결과물 카드 (앞에 나온 카드). 왼쪽: 시기·역할·버튼·대표/보조 역량 / 오른쪽: 고른 역량 카드(키워드·근거 장면) + STAR 칸들.
+// 고른 역량과 관련된 것(위 카드, 관련 행동)만 파랗게.
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Check, ChevronDown, ChevronUp, Copy, Download, Loader2, Flag, Footprints, Pencil, PenLine, Sparkles, Target, Trophy } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Copy, Download, Loader2, Pencil, PenLine, type LucideIcon } from "lucide-react";
 import { competency, competencyName } from "@/lib/domain/competencies";
 import { matchFor, summaryKeyword, type ShowcaseExperience } from "@/lib/domain/showcase";
 import { copyText, starText } from "@/lib/domain/text";
@@ -21,24 +21,20 @@ function withSubject(name: string) {
 
 const workHref =(id: string, step?: string) => href(`/work?id=${encodeURIComponent(id)}${step ? `&step=${step}` : ""}`);
 
-function Cell({ title, icon: Icon, children, className = "", emphasis = false, badge }: {
-  title: string; icon: typeof Flag; children: React.ReactNode; className?: string; emphasis?: boolean;
-  /** 있으면 칸 맨 위에 배지를 두고, 제목은 그 아래로 내린다 (장면 칸: 대표/보조 역량 배지) */
-  badge?: React.ReactNode;
-}) {
+/** 원고 한 칸: 이름은 상자 밖(12px 들여), 내용은 상자 안. 다섯 칸이 같은 모양이라 위에서 아래로 한 흐름으로 읽힌다 (2026-12-16 사용자 결정) */
+function Part({ title, note, children }: { title: string; note?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section
-      className={`flex flex-col rounded-xl border p-4 ${emphasis ? "border-primary-soft-line bg-primary-soft" : "border-line bg-surface"} ${className}`}
-    >
-      <header className="mb-3 flex items-center justify-between gap-2 text-sm text-ink-soft">
-        {badge ?? <h5 className="font-medium">{title}</h5>}
-        <Icon className="size-4 text-ink-faint" aria-hidden />
-      </header>
-      {badge && <h5 className="mb-1 text-sm font-medium text-ink-soft">{title}</h5>}
-      <div className="leading-relaxed text-ink">{children}</div>
+    <section className="mt-6">
+      <h5 className="mb-2 ps-3 text-sm font-medium text-ink-soft">
+        {title}
+        {note}
+      </h5>
+      {children}
     </section>
   );
 }
+
+const BOX = "rounded-lg border border-line p-4 text-[15px] leading-relaxed";
 
 /** 긴 글은 5줄까지만 보여 주고 [더 보기]로 펼친다 — 칸이 길어져 아래 "행동"이 화면 밖으로 밀리지 않게 */
 function ClampText({ text }: { text: string }) {
@@ -122,7 +118,7 @@ function StarDownload({ item }: { item: ShowcaseExperience }) {
   );
 }
 
-function LinkButton({ href, icon: Icon, children, primary = false, outline = false }: { href: string; icon: typeof Flag; children: React.ReactNode; primary?: boolean; outline?: boolean }) {
+function LinkButton({ href, icon: Icon, children, primary = false, outline = false }: { href: string; icon: LucideIcon; children: React.ReactNode; primary?: boolean; outline?: boolean }) {
   return (
     <Link
       href={href}
@@ -207,95 +203,92 @@ export default function ExperienceCard({ item, competencyId }: { item: ShowcaseE
         {!item.example && <StarDownload item={item} />}
       </aside>
 
-      {/* 오른쪽: 결과물 (칸마다 제목이 있어 전체 제목 "한눈에 보기"는 뺌, 2026-12-15 사용자 결정) */}
+      {/* 오른쪽: 결과물. 위 = 고른 역량으로 꺼낼 말 하나(예전 Summary·장면 두 칸을 합침), 아래 = STAR 원고 (2026-12-16 사용자 결정) */}
       <div className="p-4 sm:p-6">
-        <div className="grid gap-3 lg:grid-cols-3">
-          <Cell title="Summary" icon={Sparkles} className="lg:col-span-2">
-            {summary ? (
-              <>
-                <p className="text-sm font-semibold text-ink-soft">{summary.keyword}</p>
-                <p className="mt-1 text-base font-medium">{summary.sentence}</p>
-              </>
-            ) : (
-              <p className="text-ink-faint">역량 키워드가 아직 없어요.</p>
+        <section className="rounded-lg border border-primary-soft-line bg-primary-soft p-4 sm:p-5">
+          <h5 className="flex items-center gap-2 text-sm text-ink-soft">
+            {match && (
+              // 대표 = 흰 바탕 + 회색 테두리 + 파란 글자, 보조 = 회색 바탕 (파랑 덩어리를 줄임, 2026-11-02 사용자 결정)
+              <span
+                className={`inline-block rounded-md border px-1.5 py-0.5 text-xs font-semibold ${
+                  match.role === "primary" ? "border-line-strong bg-surface text-primary-text" : "border-transparent bg-subtle text-ink-soft"
+                }`}
+              >
+                {match.role === "primary" ? "대표" : "보조"}
+              </span>
             )}
-          </Cell>
-          <Cell
-            title={`${competency(competencyId).name} 장면`}
-            icon={Target}
-            emphasis
-            badge={
-              match && (
-                // 대표 = 흰 바탕 + 회색 테두리 + 파란 글자, 보조 = 회색 바탕 (파랑 덩어리를 줄임, 2026-11-02 사용자 결정)
-                <span
-                  className={`inline-block rounded-md border px-1.5 py-0.5 text-xs font-semibold ${
-                    match.role === "primary" ? "border-line-strong bg-surface text-primary-text" : "border-transparent bg-subtle text-ink-soft"
-                  }`}
-                >
-                  {match.role === "primary" ? "대표" : "보조"}
-                </span>
-              )
-            }
-          >
-            {match && <p className="font-medium break-keep">{match.scene}</p>}
-          </Cell>
-        </div>
-
-        {/* STAR 순서대로: 상황 · 목표 → 행동 → 결과 → 배운 점 */}
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <Cell title="상황" icon={Flag}>
-            <ClampText text={item.star.situation} />
-          </Cell>
-          <Cell title="목표" icon={Target}>
-            <ClampText text={item.star.task} />
-          </Cell>
-        </div>
-
-        <h4 className="mt-6 mb-3 flex items-center gap-2 font-semibold">
-          <Footprints className="size-4 text-ink-faint" aria-hidden />
-          행동
-          {onCount > 0 && (
-            <span className="text-sm font-normal text-ink-faint">
-              {withSubject(competency(competencyId).name)} 드러난 행동 {onCount}개
-            </span>
+            <span className="font-medium">{competency(competencyId).name}</span>
+          </h5>
+          {summary ? (
+            <>
+              <p className="mt-3 text-[18px] leading-normal font-semibold text-ink">{summary.keyword}</p>
+              <p className="mt-1 leading-relaxed text-ink">{summary.sentence}</p>
+            </>
+          ) : (
+            <p className="mt-3 text-ink-faint">역량 키워드가 아직 없어요.</p>
           )}
-        </h4>
-        <ol className="divide-y divide-line overflow-hidden rounded-xl border border-line">
-          {item.star.actions.map((a, i) => {
-            const on = highlighted.has(i);
-            return (
-              <li key={i} className={`flex gap-3 p-4 ${on ? "bg-primary-soft" : ""}`}>
-                <span
-                  className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${
-                    on ? "bg-primary-fill text-on-primary" : "border border-line-strong text-ink-faint"
-                  }`}
-                  aria-hidden
-                >
-                  {i + 1}
-                </span>
-                <div className="min-w-0">
-                  <p className="font-semibold">
-                    {a.label}
-                    {on && <span className="sr-only"> ({withSubject(competency(competencyId).name)} 드러난 행동)</span>}
-                  </p>
-                  <p className="mt-0.5 text-[15px] leading-relaxed text-ink-soft">{a.body}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+          {match?.scene && (
+            // "근거"는 역량 연결 화면의 장면 칸 라벨과 같은 말
+            <p className="mt-3 flex gap-3 border-t border-primary-soft-line pt-3 text-[15px] leading-relaxed">
+              <span className="shrink-0 text-ink-faint">근거</span>
+              <span className="min-w-0 text-ink-soft">{match.scene}</span>
+            </p>
+          )}
+        </section>
 
-        <h4 className="mt-6 mb-3 flex items-center gap-2 font-semibold">
-          <Trophy className="size-4 text-ink-faint" aria-hidden />
-          결과
-        </h4>
-        <p className="rounded-xl border border-line p-4 text-[15px] leading-relaxed">{item.star.result}</p>
-
-        <h4 className="mt-6 mb-3 flex items-center gap-2 font-semibold">
-          <BookOpen className="size-4 text-ink-faint" aria-hidden />
-          배운 점
-        </h4>
-        <p className="rounded-xl border border-line p-4 text-[15px] leading-relaxed">{item.star.learning}</p>
+        {/* STAR 순서대로 한 줄씩: 상황 → 목표 → 행동 → 결과 → 배운 점 */}
+        <Part title="상황">
+          <div className={BOX}>
+            <ClampText text={item.star.situation} />
+          </div>
+        </Part>
+        <Part title="목표">
+          <div className={BOX}>
+            <ClampText text={item.star.task} />
+          </div>
+        </Part>
+        <Part
+          title="행동"
+          note={
+            onCount > 0 && (
+              <span className="font-normal text-ink-faint">
+                {" · "}
+                {withSubject(competency(competencyId).name)} 드러난 행동 {onCount}개
+              </span>
+            )
+          }
+        >
+          <ol className="divide-y divide-line overflow-hidden rounded-lg border border-line">
+            {item.star.actions.map((a, i) => {
+              const on = highlighted.has(i);
+              return (
+                <li key={i} className={`flex gap-3 p-4 ${on ? "bg-primary-soft" : ""}`}>
+                  <span
+                    className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${
+                      on ? "bg-primary-fill text-on-primary" : "border border-line-strong text-ink-faint"
+                    }`}
+                    aria-hidden
+                  >
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold">
+                      {a.label}
+                      {on && <span className="sr-only"> ({withSubject(competency(competencyId).name)} 드러난 행동)</span>}
+                    </p>
+                    <p className="mt-0.5 text-[15px] leading-relaxed text-ink-soft">{a.body}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </Part>
+        <Part title="결과">
+          <p className={BOX}>{item.star.result}</p>
+        </Part>
+        <Part title="배운 점">
+          <p className={BOX}>{item.star.learning}</p>
+        </Part>
       </div>
     </div>
   );

@@ -49,7 +49,7 @@ export default function RoundCard({ experienceId, round, startNumber = 1, label,
     const answered = round.items.filter((i) => !i.skipped && i.answer.trim()).length;
     const skipped = round.items.filter((i) => i.skipped).length;
     return (
-      <div className="rounded-xl border border-line bg-subtle p-4">
+      <div className="rounded-lg border border-line bg-subtle p-4">
         <div className="flex items-start justify-between gap-3">
           <p className="flex items-center gap-1.5 font-semibold">
             <CheckCircle2 className="size-4 shrink-0 text-ink-faint" aria-hidden />

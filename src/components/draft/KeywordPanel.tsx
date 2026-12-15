@@ -214,7 +214,7 @@ export default function KeywordPanel({ experience, onStory, onMatch }: { experie
                 </p>
                 <p className="mt-1 text-lg font-semibold">{current.keyword}</p>
                 <p className="mt-1 leading-relaxed">{current.sentence}</p>
-                <TaskState status={rewriteStatus} loadingText="이 역량의 키워드를 다시 쓰고 있어요" />
+                <TaskState status={rewriteStatus} loadingText="이 역량의 키워드를 다시 쓰고 있어요" inCard />
                 {/* 평소 아이콘만, 올리면 글자 (STAR 원고 블록 버튼과 같은 공통 규칙 ui/RevealLabel, 2026-12-15 사용자 결정) */}
                 <div className="mt-4 flex flex-wrap justify-end gap-2">
                   <Button ref={editRef} variant="ghost" size="sm" className={REVEAL_BUTTON} onClick={() => setEditing(true)} aria-label="키워드 수정">

@@ -20,7 +20,7 @@ function Row({ item, cid, open, onToggle, rowRef }: {
   return (
     <li
       // 펼칠 때 화면을 맞출 위치: 홈 상단바(4rem) + 시연 띠(--top-offset) + 여백
-      className={`scroll-mt-[calc(var(--top-offset)+5rem)] overflow-hidden rounded-2xl border bg-surface transition-shadow duration-150 ${
+      className={`scroll-mt-[calc(var(--top-offset)+5rem)] overflow-hidden rounded-xl border bg-surface transition-shadow duration-150 ${
         open ? "border-line-strong shadow-[0_24px_60px_-30px_rgb(0_0_0/0.35)] dark:shadow-[0_24px_60px_-30px_rgb(0_0_0/0.9)]" : "border-line"
       }`}
     >

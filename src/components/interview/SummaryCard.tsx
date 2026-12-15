@@ -158,7 +158,7 @@ export default function SummaryCard({ experienceId, stage, summary, edited, comm
   }
 
   return (
-    <div className="rounded-xl border border-primary-soft-line bg-primary-soft px-4 py-4">
+    <div className="rounded-lg border border-primary-soft-line bg-primary-soft px-4 py-4">
       <div className="flex flex-wrap items-baseline gap-x-2">
         <p className="flex items-center gap-2 self-center font-semibold text-primary-text">
           <Sparkles className="size-4" aria-hidden />

@@ -75,7 +75,7 @@ function StoryOptions({ experience, onCreated, onCancel }: { experience: Experie
   const limitInvalid = custom !== "" && (!Number.isInteger(Number(custom)) || Number(custom) < 100 || Number(custom) > 5000);
 
   return (
-    <div className="space-y-6 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+    <div className="space-y-6 rounded-xl border border-line bg-surface p-4 sm:p-5">
       <div>
         <label htmlFor="story-prompt" className="mb-1.5 block font-medium">
           자기소개서 문항 <span className="ml-1 text-sm font-normal text-ink-faint">선택</span>
@@ -167,7 +167,7 @@ function StoryEditor({ experienceId, story, header }: { experienceId: string; st
   };
 
   return (
-    <div className="space-y-3 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+    <div className="space-y-3 rounded-xl border border-line bg-surface p-4 sm:p-5">
       {header}
       <div>
         <label htmlFor={`sub-${story.id}`} className="mb-1 block text-xs font-medium text-ink-faint">소제목</label>
@@ -306,7 +306,7 @@ function StoryFlow({ experience, story }: { experience: Experience; story: Story
       <TaskState status={checkStatus} loadingText="글에 필요한 내용을 살펴보고 있어요" />
 
       {open && (
-        <div ref={openRef} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+        <div ref={openRef} className="rounded-xl border border-line bg-surface p-4 sm:p-5">
           <p className="mb-1 font-semibold">글을 쓰기 전에 몇 가지만 여쭤볼게요</p>
           <p className="mb-5 text-sm text-ink-soft">기억나는 만큼만 적어 주세요.</p>
           <RoundCard experienceId={id} round={open} />

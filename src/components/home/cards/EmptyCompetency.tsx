@@ -9,7 +9,7 @@ import { href } from "@/lib/mode";
 export default function EmptyCompetency({ competencyId }: { competencyId: CompetencyId }) {
   const c = competency(competencyId);
   return (
-    <div className="card-in flex flex-col items-center rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-12 text-center">
+    <div className="card-in flex flex-col items-center rounded-xl border border-dashed border-line-strong bg-surface px-6 py-12 text-center">
       <div className="w-20" aria-hidden>
         <GlassOrb competencyId={competencyId} name="" count={0} selected={false} compact />
       </div>

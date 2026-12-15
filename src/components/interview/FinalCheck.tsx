@@ -38,7 +38,7 @@ export default function FinalCheck({ experience }: { experience: Experience }) {
   // 물을 빈틈이 없어 그냥 지나간 점검은 끝난 단계 카드와 같은 한 줄로 (큰 제목 없이, 2026-12-15 사용자 결정)
   if (interview.currentStage === "complete" && !round)
     return (
-      <section aria-labelledby="final-check" className="flex min-h-11 items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-1.5 sm:px-5">
+      <section aria-labelledby="final-check" className="flex min-h-11 items-center gap-3 rounded-xl border border-line bg-surface px-4 py-1.5 sm:px-5">
         <Check className="size-4 shrink-0 text-ink-faint" aria-hidden />
         <h2 id="final-check" className="shrink-0 font-semibold">
           전체 점검<span className="sr-only"> (완료)</span>
@@ -48,7 +48,7 @@ export default function FinalCheck({ experience }: { experience: Experience }) {
     );
 
   return (
-    <section ref={sectionRef} tabIndex={-1} aria-labelledby="final-check" className="scroll-mt-[calc(var(--top-offset)+5rem)] rounded-2xl border border-line bg-surface p-4 focus:outline-none sm:p-5 lg:scroll-mt-[calc(var(--top-offset)+2rem)]">
+    <section ref={sectionRef} tabIndex={-1} aria-labelledby="final-check" className="scroll-mt-[calc(var(--top-offset)+5rem)] rounded-xl border border-line bg-surface p-4 focus:outline-none sm:p-5 lg:scroll-mt-[calc(var(--top-offset)+2rem)]">
       <header className="mb-5">
         <p className="text-sm font-semibold text-primary-text">전체 점검</p>
         <h2 id="final-check" className="mt-0.5 text-lg font-bold sm:text-xl">
@@ -56,7 +56,7 @@ export default function FinalCheck({ experience }: { experience: Experience }) {
         </h2>
       </header>
 
-      <TaskState status={status} loadingText="단계 사이에 빠진 연결이 없는지 살펴보고 있어요" />
+      <TaskState status={status} loadingText="단계 사이에 빠진 연결이 없는지 살펴보고 있어요" inCard />
 
       {round && (
         <>

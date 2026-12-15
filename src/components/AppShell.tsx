@@ -124,7 +124,7 @@ function ExperienceItem({ exp, hit, query, active, onClick }: { exp: Experience;
             }
           }}
           aria-label="경험명 바꾸기"
-          className="min-h-11 min-w-0 flex-1 rounded-md border pointer-fine:min-h-9 border-primary bg-surface px-2 text-[15px] focus:ring-2 focus:ring-primary/20 focus:outline-none"
+          className="min-h-11 min-w-0 flex-1 rounded-lg border pointer-fine:min-h-9 border-primary bg-surface px-2 text-[15px] focus:ring-2 focus:ring-primary/20 focus:outline-none"
         />
       </li>
     );

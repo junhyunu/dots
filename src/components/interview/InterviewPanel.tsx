@@ -76,7 +76,7 @@ export default function InterviewPanel({ experience }: { experience: Experience 
         // 접힌 머리는 단계 이름만 (요약은 펼친 상자·STAR 원고와 겹쳐서), 머리와 내용은 선 없이 여백으로 나눈다 (2026-12-15 사용자 결정)
         return (
           <Step key={def.id} state="done" first={first} last={false} dy={DONE_DY}>
-            <details className="group rounded-2xl border border-line bg-surface">
+            <details className="group rounded-xl border border-line bg-surface">
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-1.5 sm:px-5 [&::-webkit-details-marker]:hidden">
                 <Check className="size-4 shrink-0 text-ink-faint" aria-hidden />
                 <span className="min-w-0 flex-1 font-semibold">

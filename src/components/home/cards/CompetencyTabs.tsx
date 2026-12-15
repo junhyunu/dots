@@ -72,7 +72,7 @@ export default function CompetencyTabs({ selected, counts, onSelect }: {
   }, [selected, collapsed]);
   const SelectedIcon = COMPETENCY_ICONS[selected];
   // 그림자는 화면 끝까지의 간격(16px) 안에서 다 흐려지게 짧게: 아래 16px·옆 10px (길면 화면 끝에서 잘려 보임)
-  const panel = "pointer-events-auto rounded-2xl border border-line bg-surface/90 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.35)] backdrop-blur";
+  const panel = "pointer-events-auto rounded-xl border border-line bg-surface/90 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.35)] backdrop-blur";
 
   return (
     <nav
@@ -97,7 +97,7 @@ export default function CompetencyTabs({ selected, counts, onSelect }: {
           aria-expanded={false}
           aria-label={`역량 탭 펼치기 (지금: ${competencyName(selected)})`}
           title={`역량 탭 펼치기 (지금: ${competencyName(selected)})`}
-          className={`${panel} press flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap text-primary-text sm:max-[1291px]:rounded-2xl sm:max-[1291px]:px-4 min-[1460px]:rounded-2xl min-[1460px]:px-4`}
+          className={`${panel} press flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap text-primary-text sm:max-[1291px]:rounded-xl sm:max-[1291px]:px-4 min-[1460px]:rounded-xl min-[1460px]:px-4`}
         >
           {/* 작은 화면·카드 옆 자리가 좁을 때: 화살표 + 역량 아이콘만 (사용자 결정) */}
           <ChevronLeft className="size-4 text-ink-faint" aria-hidden />
@@ -118,7 +118,7 @@ export default function CompetencyTabs({ selected, counts, onSelect }: {
                       type="button"
                       onClick={() => onSelect(c.id)}
                       aria-current={active ? "true" : undefined}
-                      className={`flex min-h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-sm transition-colors duration-150 focus-visible:[outline-offset:-2px] ${
+                      className={`flex min-h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-sm transition-colors duration-150 focus-visible:[outline-offset:-2px] ${
                         active ? "border-primary-soft-line bg-primary-soft font-semibold text-primary-text" : "border-transparent text-ink-soft hover:text-ink"
                       }`}
                     >
@@ -140,7 +140,7 @@ export default function CompetencyTabs({ selected, counts, onSelect }: {
             aria-expanded
             aria-label="역량 탭 접기"
             title="접기"
-            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-faint transition-colors duration-150 hover:bg-subtle hover:text-ink focus-visible:[outline-offset:-2px]"
+            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-faint transition-colors duration-150 hover:bg-subtle hover:text-ink focus-visible:[outline-offset:-2px]"
           >
             <ChevronRight className="size-4" aria-hidden />
           </button>
