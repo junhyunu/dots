@@ -9,6 +9,7 @@ import { getStore, useAppStore } from "@/lib/store/useAppStore";
 import { runTask, useAutoTask, useTask } from "@/lib/store/useTaskRunner";
 import AutoTextarea from "@/components/ui/AutoTextarea";
 import Button from "@/components/ui/Button";
+import ScreenIntro from "@/components/ui/ScreenIntro";
 import { REVEAL_BUTTON, RevealLabel } from "@/components/ui/RevealLabel";
 import TaskState from "@/components/ui/TaskState";
 import { confirmAction } from "@/components/ui/ConfirmDialog";
@@ -219,29 +220,30 @@ export default function StarPanel({ experience }: { experience: Experience }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 ref={titleRef} tabIndex={-1} className="text-lg font-bold focus:outline-none sm:text-2xl">STAR 경험 원고</h2>
-          {/* 고치기·다시 생성은 블록의 버튼이 보여 주므로 설명은 믿고 써도 된다는 한 문장만 (2026-12-15 사용자 결정) */}
-          <p className="mt-1 text-sm text-ink-soft">답변에 없는 수치·성과·감정은 넣지 않았어요.</p>
-        </div>
-        {star && (
-          // 테두리 없는 글자 버튼 (2026-12-10 사용자 결정). 누르는 영역은 그대로(터치 44px·마우스 40px),
-          // 마우스를 올리면 보이는 바탕이 아래 카드 끝과 맞게 바깥 여백은 빼지 않는다
-          <Button
-            variant="ghost"
-            size="sm"
-            loading={status?.state === "loading"}
-            onClick={async () => {
-              const ok = !star.edited || (await confirmAction({ title: "원고 전체를 다시 생성할까요?", body: "직접 고친 내용이 사라져요.", confirmLabel: "다시 생성" }));
-              if (ok) void runTask(key, () => draftStar(id));
-            }}
-          >
-            {status?.state !== "loading" && <RefreshCw className="size-4" aria-hidden />}
-            전체 다시 생성
-          </Button>
-        )}
-      </div>
+      {/* 제목은 탭과 같아 화면 읽기에만, 설명은 믿고 써도 된다는 한 문장 (2026-12-15 사용자 결정) */}
+      <ScreenIntro
+        title="STAR 경험 원고"
+        titleRef={titleRef}
+        action={
+          star && (
+            // 테두리 없는 글자 버튼 (2026-12-10 사용자 결정). 누르는 영역은 그대로(터치 44px·마우스 40px)
+            <Button
+              variant="ghost"
+              size="sm"
+              loading={status?.state === "loading"}
+              onClick={async () => {
+                const ok = !star.edited || (await confirmAction({ title: "원고 전체를 다시 생성할까요?", body: "직접 고친 내용이 사라져요.", confirmLabel: "다시 생성" }));
+                if (ok) void runTask(key, () => draftStar(id));
+              }}
+            >
+              {status?.state !== "loading" && <RefreshCw className="size-4" aria-hidden />}
+              전체 다시 생성
+            </Button>
+          )
+        }
+      >
+        답변에 없는 수치·성과·감정은 넣지 않았어요.
+      </ScreenIntro>
 
       <TaskState status={status} loadingText="답변을 바탕으로 STAR 원고를 쓰고 있어요" />
 
@@ -253,7 +255,7 @@ export default function StarPanel({ experience }: { experience: Experience }) {
           <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end">
             {/* 원고를 직접 고친 적이 있을 때만 (2026-12-15 사용자 결정). 내려받기 안내는 경험 완성 안내에만 둔다 */}
             {experience.status !== "drafting" && star.edited && (
-              <p className="text-sm text-ink-faint sm:mr-auto">원고를 고쳤다면 역량 키워드·연결도 다시 생성해 보세요.</p>
+              <p className="ps-4 text-sm text-ink-faint sm:mr-auto">원고를 고쳤다면 역량 키워드·연결도 다시 생성해 보세요.</p>
             )}
             {experience.status === "drafting" && (
               <Button className="shrink-0 whitespace-nowrap" onClick={() => confirmStar(id)}>

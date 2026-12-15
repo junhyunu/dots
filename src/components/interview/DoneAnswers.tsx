@@ -32,7 +32,7 @@ export default function DoneAnswers({ experienceId, rounds }: { experienceId: st
       <div className="rounded-xl border border-line bg-subtle p-4">
         <div className="flex items-start justify-between gap-3">
           <p className="flex items-center gap-1.5 font-semibold">
-            <CheckCircle2 className="size-4 shrink-0 text-primary" aria-hidden />
+            <CheckCircle2 className="size-4 shrink-0 text-ink-faint" aria-hidden />
             답변 {answered}개 제출함
             {skipped > 0 && <span className="ml-1 font-normal text-ink-soft">· 기억 안 남 {skipped}개</span>}
           </p>

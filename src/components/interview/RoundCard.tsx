@@ -52,7 +52,7 @@ export default function RoundCard({ experienceId, round, startNumber = 1, label,
       <div className="rounded-xl border border-line bg-subtle p-4">
         <div className="flex items-start justify-between gap-3">
           <p className="flex items-center gap-1.5 font-semibold">
-            <CheckCircle2 className="size-4 shrink-0 text-primary" aria-hidden />
+            <CheckCircle2 className="size-4 shrink-0 text-ink-faint" aria-hidden />
             {label ? `${label} · ` : ""}답변 {answered}개 제출함
             {skipped > 0 && <span className="ml-1 font-normal text-ink-soft">· 기억 안 남 {skipped}개</span>}
           </p>
@@ -121,7 +121,7 @@ export default function RoundCard({ experienceId, round, startNumber = 1, label,
         return (
           <div key={item.id}>
             <label htmlFor={fieldId} className="block font-medium leading-relaxed break-keep sm:text-lg sm:font-semibold">
-              <span className="mr-1.5 text-primary-text tabular-nums">Q{startNumber + i}.</span>
+              <span className="mr-1.5 text-ink-faint tabular-nums">Q{startNumber + i}.</span>
               {item.question}
             </label>
             {item.reason && (

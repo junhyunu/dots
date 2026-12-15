@@ -15,6 +15,7 @@ import { getStore, useAppStore } from "@/lib/store/useAppStore";
 import { runTask, useAutoTask, useTask } from "@/lib/store/useTaskRunner";
 import AutoTextarea from "@/components/ui/AutoTextarea";
 import Button from "@/components/ui/Button";
+import ScreenIntro from "@/components/ui/ScreenIntro";
 import { REVEAL_BUTTON, RevealLabel } from "@/components/ui/RevealLabel";
 import TaskState from "@/components/ui/TaskState";
 import { confirmAction } from "@/components/ui/ConfirmDialog";
@@ -159,10 +160,9 @@ export default function KeywordPanel({ experience, onStory, onMatch }: { experie
 
   return (
     <div className="space-y-4">
-      <div>
-        <h2 ref={titleRef} tabIndex={-1} className="text-lg font-bold focus:outline-none sm:text-xl">역량 키워드</h2>
-        <p className="mt-1 text-sm text-ink-soft">연결한 역량마다 이 경험으로 어필할 키워드를 만들었어요.</p>
-      </div>
+      <ScreenIntro title="역량 키워드" titleRef={titleRef}>
+        연결한 역량마다 이 경험으로 어필할 키워드를 만들었어요.
+      </ScreenIntro>
 
       <TaskState status={status} loadingText="연결한 역량에 맞는 키워드를 만들고 있어요" />
 

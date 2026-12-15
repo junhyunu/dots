@@ -90,10 +90,10 @@ export default function ActiveStage({ experience, stage }: { experience: Experie
   );
 
   return (
-    <section ref={sectionRef} tabIndex={-1} aria-labelledby={`stage-${stage}`} className="scroll-mt-[calc(var(--top-offset)+5rem)] rounded-2xl border border-line bg-surface p-4 focus:outline-none sm:p-6 lg:scroll-mt-[calc(var(--top-offset)+2rem)]">
+    <section ref={sectionRef} tabIndex={-1} aria-labelledby={`stage-${stage}`} className="scroll-mt-[calc(var(--top-offset)+5rem)] rounded-2xl border border-line bg-surface p-4 focus:outline-none sm:p-5 lg:scroll-mt-[calc(var(--top-offset)+2rem)]">
       <header className="mb-5">
         <p className="text-sm font-semibold text-primary-text">{def.name}</p>
-        <h2 id={`stage-${stage}`} className="mt-0.5 text-lg font-bold break-keep sm:text-2xl">
+        <h2 id={`stage-${stage}`} className="mt-0.5 text-lg font-bold break-keep sm:text-xl">
           {def.title}
         </h2>
         {def.hint && <p className="mt-1 text-sm text-ink-faint break-keep">{def.hint}</p>}

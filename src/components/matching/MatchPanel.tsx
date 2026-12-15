@@ -13,6 +13,7 @@ import { getStore, useAppStore } from "@/lib/store/useAppStore";
 import { runTask, useAutoTask } from "@/lib/store/useTaskRunner";
 import AutoTextarea from "@/components/ui/AutoTextarea";
 import Button from "@/components/ui/Button";
+import ScreenIntro from "@/components/ui/ScreenIntro";
 import TaskState from "@/components/ui/TaskState";
 import { confirmAction } from "@/components/ui/ConfirmDialog";
 
@@ -98,21 +99,22 @@ export default function MatchPanel({ experience, onKeyword }: { experience: Expe
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-bold sm:text-xl">역량 연결</h2>
-          {/* 늘 같은 설명: AI가 근거를 들어 먼저 연결하고, 사용자는 확인·수정한다 (2026-12-11 사용자 결정, 2026-12-15 짧게).
-              몇 개 골랐는지·보조가 찼는지는 카드 위 연결 현황 한 줄이 맡는다 */}
-          <p className="mt-1 text-sm text-ink-soft">AI가 원고의 행동을 근거로 연결했어요. 맞는지 확인하고 필요하면 고쳐 주세요.</p>
-        </div>
-        {matches && (
-          // 테두리 없는 글자 버튼, STAR 원고의 [전체 다시 생성]과 같은 자리·모양 (누르는 영역은 그대로)
-          <Button ref={redoRef} variant="ghost" size="sm" loading={status?.state === "loading"} onClick={() => void redo()}>
-            {status?.state !== "loading" && <RefreshCw className="size-4" aria-hidden />}
-            다시 제안받기
-          </Button>
-        )}
-      </div>
+      {/* 늘 같은 설명: AI가 근거를 들어 먼저 연결하고, 사용자는 확인·수정한다 (2026-12-11 사용자 결정, 2026-12-15 짧게).
+          몇 개 골랐는지·보조가 찼는지는 카드 위 연결 현황 한 줄이 맡는다. 제목은 탭과 같아 화면 읽기에만 */}
+      <ScreenIntro
+        title="역량 연결"
+        action={
+          matches && (
+            // 테두리 없는 글자 버튼, STAR 원고의 [전체 다시 생성]과 같은 자리·모양 (누르는 영역은 그대로)
+            <Button ref={redoRef} variant="ghost" size="sm" loading={status?.state === "loading"} onClick={() => void redo()}>
+              {status?.state !== "loading" && <RefreshCw className="size-4" aria-hidden />}
+              다시 제안받기
+            </Button>
+          )
+        }
+      >
+        AI가 원고의 행동을 근거로 연결했어요. 맞는지 확인하고 필요하면 고쳐 주세요.
+      </ScreenIntro>
 
       <TaskState status={status} loadingText="이 경험에 맞는 역량을 고르고 있어요" />
 
@@ -121,7 +123,7 @@ export default function MatchPanel({ experience, onKeyword }: { experience: Expe
           <div>
             {/* 연결 현황: 규칙(대표 1·보조 최대 2)을 숫자로 늘 보여 주고, 보조가 차면 바꾸는 법을 뒤에 붙인다.
                 상자가 나타났다 사라지지 않아 아래 카드가 밀리지 않는다 */}
-            <p className="pt-2 text-sm text-ink-faint">
+            <p className="ps-4 pt-2 text-sm text-ink-faint">
               대표 <b className="font-semibold text-ink-soft tabular-nums">{primary ? 1 : 0}/1</b>
               {" · "}보조 <b className="font-semibold text-ink-soft tabular-nums">{secondaryCount}/{MAX_SECONDARY_COMPETENCIES}</b>
               {secondaryCount >= MAX_SECONDARY_COMPETENCIES && (

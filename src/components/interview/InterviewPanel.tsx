@@ -37,7 +37,7 @@ function Step({ state, first, last, dy, children }: { state: StepState; first: b
 
 // 끝난 단계는 이름만 있는 낮은 카드(머리 44px, 사이 8px)로 지금 단계보다 가볍게 (2026-12-15 사용자 결정, B안)
 const DONE_DY = "[--dy:22px]";
-const ACTIVE_DY = "[--dy:26px] sm:[--dy:34px]";
+const ACTIVE_DY = "[--dy:26px] sm:[--dy:30px]";
 const PENDING_DY = "[--dy:12px]";
 
 function PendingName({ name }: { name: string }) {
@@ -77,15 +77,15 @@ export default function InterviewPanel({ experience }: { experience: Experience 
         return (
           <Step key={def.id} state="done" first={first} last={false} dy={DONE_DY}>
             <details className="group rounded-2xl border border-line bg-surface">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-1.5 sm:px-6 [&::-webkit-details-marker]:hidden">
-                <Check className="size-4 shrink-0 text-primary-text" aria-hidden />
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-1.5 sm:px-5 [&::-webkit-details-marker]:hidden">
+                <Check className="size-4 shrink-0 text-ink-faint" aria-hidden />
                 <span className="min-w-0 flex-1 font-semibold">
                   {def.name}
                   <span className="sr-only"> (완료)</span>
                 </span>
                 <ChevronDown className="size-4 shrink-0 text-ink-faint transition-transform duration-150 group-open:rotate-180" aria-hidden />
               </summary>
-              <div className="space-y-6 px-4 pt-1 pb-5 sm:px-6">
+              <div className="space-y-6 px-4 pt-1 pb-5 sm:px-5">
                 {log.summary && <SummaryCard experienceId={id} stage={def.id} summary={log.summary} edited={log.summaryEdited} />}
                 <DoneAnswers experienceId={id} rounds={log.rounds} />
               </div>
