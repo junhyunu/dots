@@ -94,7 +94,7 @@ export default function HomePage() {
           <h2 className="sr-only">선택한 역량의 경험 결과물</h2>
           {showExamples && (
             <p className="mb-4 text-center text-sm text-ink-faint break-keep">
-              아직 완성한 경험이 없어 예시를 보여 드려요. 첫 경험을 완성하면 예시는 사라져요.
+              첫 경험을 완성하기 전까지 예시를 보여 드려요.
             </p>
           )}
           {cardItems.length > 0 ? (

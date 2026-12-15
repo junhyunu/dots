@@ -1,9 +1,9 @@
 "use client";
-// 경험 결과물 카드 (앞에 나온 카드). 왼쪽: 프로필·버튼·세부 정보 / 오른쪽: Summary + STAR 칸들.
+// 경험 결과물 카드 (앞에 나온 카드). 왼쪽: 시기·역할·버튼·대표/보조 역량 / 오른쪽: Summary + STAR 칸들.
 // 선택한 역량의 장면과 관련 행동을 강조한다.
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Check, ChevronDown, ChevronUp, Copy, Download, Loader2, Flag, Footprints, LayoutGrid, Pencil, PenLine, Sparkles, Target, Trophy } from "lucide-react";
+import { BookOpen, Check, ChevronDown, ChevronUp, Copy, Download, Loader2, Flag, Footprints, Pencil, PenLine, Sparkles, Target, Trophy } from "lucide-react";
 import { competency, competencyName } from "@/lib/domain/competencies";
 import { matchFor, summaryKeyword, type ShowcaseExperience } from "@/lib/domain/showcase";
 import { copyText, starText } from "@/lib/domain/text";
@@ -141,6 +141,7 @@ export default function ExperienceCard({ item, competencyId }: { item: ShowcaseE
   const match = matchFor(item, competencyId);
   const summary = summaryKeyword(item, competencyId);
   const primary = item.matches.find((m) => m.role === "primary");
+  const meta = [item.basic.period, item.basic.role].filter(Boolean).join(" · ");
   const secondaries = item.matches.filter((m) => m.role === "secondary");
   const highlighted = new Set(match?.actionRefs ?? []);
   const onCount = item.star.actions.filter((_, i) => highlighted.has(i)).length;
@@ -158,10 +159,11 @@ export default function ExperienceCard({ item, competencyId }: { item: ShowcaseE
       {/* 왼쪽 프로필 영역 */}
       <aside className="border-b border-line md:border-r md:border-b-0">
         <div className="p-5 sm:p-6">
-          <h4 className="text-xl font-semibold leading-snug break-keep">{item.basic.title}</h4>
-          <p className="mt-1 text-sm text-ink-soft break-keep">{[item.basic.period, item.basic.role].filter(Boolean).join(" · ")}</p>
+          {/* 경험명은 바로 위 펼친 줄에 있어 화면에서는 빼고 화면 읽기에만 (2026-12-15 사용자 결정, 글 줄이기) */}
+          <h4 className="sr-only">{item.basic.title}</h4>
+          {meta && <p className="mb-4 text-sm text-ink-soft break-keep">{meta}</p>}
 
-          <div className="mt-5 flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {item.example ? (
               <LinkButton href={href("/work?new=1")} icon={PenLine} primary>
                 내 경험 정리하기
@@ -187,42 +189,26 @@ export default function ExperienceCard({ item, competencyId }: { item: ShowcaseE
           </div>
         </div>
 
-        <details open className="group border-t border-line px-5 py-4 sm:px-6">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-1.5 text-sm text-ink-soft sm:pointer-fine:min-h-9 [&::-webkit-details-marker]:hidden">
-            세부 정보
-            {/* 닫힘 = 아래, 열림 = 위 */}
-            <ChevronDown className="size-4 transition-transform duration-150 group-open:rotate-180" aria-hidden />
-          </summary>
-          <dl className="mt-2 grid grid-cols-[84px_1fr] gap-x-3 gap-y-2.5 text-[15px]">
-            <dt className="text-ink-faint">경험명</dt>
-            <dd className="break-keep">{item.basic.title}</dd>
-            <dt className="text-ink-faint">시기</dt>
-            <dd>{item.basic.period || "—"}</dd>
-            <dt className="text-ink-faint">역할</dt>
-            <dd className="break-keep">{item.basic.role || "—"}</dd>
-            <dt className="text-ink-faint">대표 역량</dt>
-            <dd>{primary ? <span className="rounded-md border border-line-strong bg-surface px-2 py-0.5 text-sm text-primary-text">{competencyName(primary.competencyId)}</span> : "—"}</dd>
-            <dt className="text-ink-faint">보조 역량</dt>
-            <dd className="flex flex-wrap gap-1.5">
-              {secondaries.length
-                ? secondaries.map((m) => (
-                    <span key={m.competencyId} className="rounded-md bg-subtle px-2 py-0.5 text-sm text-ink-soft">
-                      {competencyName(m.competencyId)}
-                    </span>
-                  ))
-                : "—"}
-            </dd>
-          </dl>
-        </details>
+        {/* 대표·보조 역량만 (경험명·시기·역할은 위에 있어 뺐고, 두 줄이라 접는 칸 없이, 2026-12-15 사용자 결정) */}
+        <dl className="grid grid-cols-[84px_1fr] gap-x-3 gap-y-2.5 border-t border-line px-5 py-4 text-[15px] sm:px-6">
+          <dt className="text-ink-faint">대표 역량</dt>
+          <dd>{primary ? <span className="rounded-md border border-line-strong bg-surface px-2 py-0.5 text-sm text-primary-text">{competencyName(primary.competencyId)}</span> : "—"}</dd>
+          <dt className="text-ink-faint">보조 역량</dt>
+          <dd className="flex flex-wrap gap-1.5">
+            {secondaries.length
+              ? secondaries.map((m) => (
+                  <span key={m.competencyId} className="rounded-md bg-subtle px-2 py-0.5 text-sm text-ink-soft">
+                    {competencyName(m.competencyId)}
+                  </span>
+                ))
+              : "—"}
+          </dd>
+        </dl>
         {!item.example && <StarDownload item={item} />}
       </aside>
 
-      {/* 오른쪽: 한눈에 보기 */}
+      {/* 오른쪽: 결과물 (칸마다 제목이 있어 전체 제목 "한눈에 보기"는 뺌, 2026-12-15 사용자 결정) */}
       <div className="p-4 sm:p-6">
-        <h4 className="mb-3 flex items-center gap-2 font-semibold">
-          <LayoutGrid className="size-4 text-ink-faint" aria-hidden />
-          한눈에 보기
-        </h4>
         <div className="grid gap-3 lg:grid-cols-3">
           <Cell title="Summary" icon={Sparkles} className="lg:col-span-2">
             {summary ? (
@@ -246,7 +232,7 @@ export default function ExperienceCard({ item, competencyId }: { item: ShowcaseE
                     match.role === "primary" ? "border-line-strong bg-surface text-primary-text" : "border-transparent bg-subtle text-ink-soft"
                   }`}
                 >
-                  {match.role === "primary" ? "대표 역량" : "보조 역량"}
+                  {match.role === "primary" ? "대표" : "보조"}
                 </span>
               )
             }
