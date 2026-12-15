@@ -15,6 +15,7 @@ import { runTask, useAutoTask } from "@/lib/store/useTaskRunner";
 import RoundCard from "@/components/interview/RoundCard";
 import AutoTextarea from "@/components/ui/AutoTextarea";
 import Button from "@/components/ui/Button";
+import { REVEAL_BUTTON, RevealLabel } from "@/components/ui/RevealLabel";
 import TaskState from "@/components/ui/TaskState";
 import { href } from "@/lib/mode";
 import { confirmAction } from "@/components/ui/ConfirmDialog";
@@ -68,7 +69,6 @@ function StoryOptions({ experience, onCreated, onCancel }: { experience: Experie
   const [prompt, setPrompt] = useState("");
   const [limit, setLimit] = useState<number | null>(null);
   const [custom, setCustom] = useState("");
-  const rep = experience.keyword?.selectedIndex != null ? experience.keyword.candidates[experience.keyword.selectedIndex] : null;
 
   const effectiveLimit = custom ? Number(custom) : limit;
   const limitInvalid = custom !== "" && (!Number.isInteger(Number(custom)) || Number(custom) < 100 || Number(custom) > 5000);
@@ -86,7 +86,7 @@ function StoryOptions({ experience, onCreated, onCancel }: { experience: Experie
           placeholder="예) 주도적으로 문제를 해결한 경험을 구체적으로 작성해 주세요."
           minRows={2}
         />
-        <p className="mt-1.5 text-sm text-ink-faint">비워 두면 기본 형태(경험 소개 → 판단과 행동 → 결과 → 배운 점)로 써요.</p>
+        <p className="mt-1.5 text-sm text-ink-faint">비워 두면 기본 형태로 써요.</p>
       </div>
 
       <fieldset>
@@ -129,11 +129,6 @@ function StoryOptions({ experience, onCreated, onCancel }: { experience: Experie
         </div>
         {limitInvalid && <p id="story-limit-error" className="mt-1.5 text-sm text-danger">글자 수는 100~5000 사이로 입력해 주세요.</p>}
       </fieldset>
-
-      {rep && (
-        // 별 없이 글자만 (역량 키워드 화면 안내와 같게, 2026-12-03 사용자 결정)
-        <p className="text-sm text-ink-soft">소제목은 역량 키워드를 바탕으로 제안해요. 문항이 없으면 대표 키워드 ‘{rep.keyword}’를 써요.</p>
-      )}
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {onCancel && (
@@ -188,7 +183,7 @@ function StoryEditor({ experienceId, story, header }: { experienceId: string; st
         />
       </div>
       <div>
-        <label htmlFor={`body-${story.id}`} className="mb-1 block text-xs font-medium text-ink-faint">본문 — 바로 고칠 수 있어요</label>
+        <label htmlFor={`body-${story.id}`} className="mb-1 block text-xs font-medium text-ink-faint">본문</label>
         <AutoTextarea
           id={`body-${story.id}`}
           value={story.body}
@@ -199,7 +194,7 @@ function StoryEditor({ experienceId, story, header }: { experienceId: string; st
       </div>
 
       <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-        <p aria-live="polite" className={`text-sm tabular-nums ${over ? "font-semibold text-danger" : "text-ink-soft"}`}>
+        <p aria-live="polite" title="소제목과 본문을 합쳐 복사했을 때 기준이에요" className={`text-sm tabular-nums ${over ? "font-semibold text-danger" : "text-ink-soft"}`}>
           공백 포함 {total.toLocaleString()}자
           {story.charLimit ? ` / ${story.charLimit.toLocaleString()}자` : ""}
           <span className="text-ink-faint"> · 공백 제외 {charCountNoSpace(text).toLocaleString()}자</span>
@@ -210,7 +205,6 @@ function StoryEditor({ experienceId, story, header }: { experienceId: string; st
           {copied ? "복사했어요" : "글 복사"}
         </Button>
       </div>
-      <p className="text-xs text-ink-faint">글자 수는 소제목과 본문을 합쳐 복사했을 때 기준이에요.</p>
     </div>
   );
 }
@@ -253,22 +247,29 @@ function StoryFlow({ experience, story }: { experience: Experience; story: Story
   const textTop = "sm:pt-[calc((2.75rem-1lh)/2)] sm:pointer-fine:pt-[calc((2.5rem-1lh)/2)]";
   const header = (
       <div
-        className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 text-sm text-ink-soft sm:grid-cols-[auto_minmax(0,28em)_auto_auto_minmax(0,1fr)_auto] sm:items-start ${written ? "-mt-1 border-b border-line pb-3" : ""}`}
+        className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 text-sm text-ink-soft sm:grid-cols-[auto_minmax(0,28em)_auto_auto_minmax(0,1fr)_auto] sm:items-start ${written ? "-mt-1 pb-3" : ""}`}
       >
         <span className={`col-start-1 row-start-1 font-medium text-ink sm:mr-1.5 ${textTop}`}>문항</span>
         <p className={`col-span-2 row-start-2 text-ink sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:text-ink-soft ${textTop}`}>
-          {story.prompt ?? "선택 안 함 (기본 형태)"}
+          {story.prompt || "기본 형태"}
         </p>
+        {/* 글자 수를 정하지 않았으면 글자 수 칸은 보이지 않는다 (2026-12-15 사용자 결정, 안 정한 값까지 글로 보이지 않게) */}
+        {story.charLimit ? (
+          <>
         <span aria-hidden className={`hidden text-line-strong sm:col-start-3 sm:row-start-1 sm:mx-2 sm:block ${textTop}`}>|</span>
         <p className={`col-span-2 row-start-3 mt-1 sm:col-span-1 sm:col-start-4 sm:row-start-1 sm:mt-0 sm:whitespace-nowrap ${textTop}`}>
           <span className="mr-1.5 font-medium text-ink">글자 수</span>
-          {story.charLimit ? `${story.charLimit}자` : "정하지 않음"}
+          {story.charLimit}자
         </p>
+          </>
+        ) : null}
         <div className="col-start-2 row-start-1 -mr-2 flex gap-1 justify-self-end whitespace-nowrap sm:col-start-6">
           {written && (
             <Button
               variant="ghost"
               size="sm"
+              className={REVEAL_BUTTON}
+              aria-label="이 글 다시 생성"
               loading={writeStatus?.state === "loading"}
               onClick={async () => {
                 const ok = await confirmAction({ title: "이 글을 새로 쓸까요?", body: "직접 고친 내용은 사라져요.", confirmLabel: "새로 쓰기" });
@@ -276,7 +277,7 @@ function StoryFlow({ experience, story }: { experience: Experience; story: Story
               }}
             >
               {writeStatus?.state !== "loading" && <RefreshCw className="size-3.5" aria-hidden />}
-              다시 생성
+              <RevealLabel>다시 생성</RevealLabel>
             </Button>
           )}
           <Button
@@ -301,12 +302,12 @@ function StoryFlow({ experience, story }: { experience: Experience; story: Story
     <div className="space-y-4">
       {!written && header}
 
-      <TaskState status={checkStatus} loadingText="글에 필요한 생각·의도·감정이 원고에 있는지 살펴보고 있어요" />
+      <TaskState status={checkStatus} loadingText="글에 필요한 내용을 살펴보고 있어요" />
 
       {open && (
         <div ref={openRef} className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
           <p className="mb-1 font-semibold">글을 쓰기 전에 몇 가지만 여쭤볼게요</p>
-          <p className="mb-5 text-sm text-ink-soft">원고에 없는 생각이나 감정은 지어내지 않아요. 기억나는 만큼만 적어 주세요.</p>
+          <p className="mb-5 text-sm text-ink-soft">기억나는 만큼만 적어 주세요.</p>
           <RoundCard experienceId={id} round={open} />
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => submitRound(id, open.id, true)}>
@@ -362,7 +363,7 @@ export default function StoryPanel({ experience }: { experience: Experience }) {
     <div data-story-panel className="space-y-4">
       <div>
         <h2 className="text-lg font-bold sm:text-xl">스토리로 완성하기</h2>
-        <p className="mt-1 text-sm text-ink-soft">STAR 원고를 소제목과 이어지는 문단의 자기소개서 글로 바꿔요. 문항마다 다른 글을 여러 개 만들 수 있어요.</p>
+        <p className="mt-1 text-sm text-ink-soft">STAR 원고를 자기소개서 글로 바꿔요.</p>
       </div>
 
       {/* 이 경험으로 쓴 글 목록 + 같은 경험으로 다른 문항의 글 추가 */}
@@ -424,16 +425,17 @@ export default function StoryPanel({ experience }: { experience: Experience }) {
             <CheckCircle2 className="size-4" aria-hidden />
             이 경험의 글을 완성했어요.
           </p>
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <Button onClick={() => setView("new")}>
-              <Plus className="size-4" aria-hidden />
+          {/* 휴대폰은 한 줄에 반씩, 아이콘은 PC만 (역량 키워드 완성 안내와 같게, 2026-12-15 사용자 결정) */}
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
+            <Button className="max-sm:px-3" onClick={() => setView("new")}>
+              <Plus className="size-4 max-sm:hidden" aria-hidden />
               새 경험 정리하기
             </Button>
             <Link
               href={href("/")}
-              className="press inline-flex min-h-12 items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-surface px-5 font-semibold"
+              className="press inline-flex min-h-12 items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 font-semibold sm:px-5"
             >
-              <Home className="size-4" aria-hidden />
+              <Home className="size-4 max-sm:hidden" aria-hidden />
               홈에서 보기
             </Link>
           </div>

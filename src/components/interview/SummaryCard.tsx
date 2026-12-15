@@ -10,6 +10,7 @@ import { getStore, useAppStore } from "@/lib/store/useAppStore";
 import { runTask, useTask } from "@/lib/store/useTaskRunner";
 import AutoTextarea from "@/components/ui/AutoTextarea";
 import Button from "@/components/ui/Button";
+import { REVEAL_BUTTON, RevealLabel } from "@/components/ui/RevealLabel";
 import { confirmAction } from "@/components/ui/ConfirmDialog";
 
 /** 단계가 끝날 때 보여주는 "AI가 이해한 내용". 사용자가 고치면 사실 교정으로 원고에 반영된다.
@@ -95,10 +96,11 @@ export default function SummaryCard({ experienceId, stage, summary, edited, comm
     });
   };
 
+  // 평소 아이콘만, 올리면 글자 (STAR 원고 블록의 [수정]과 같은 공통 규칙 ui/RevealLabel, 2026-12-15 사용자 결정)
   const editButton = (
-    <Button ref={editRef} variant="ghost" size="sm" className="shrink-0" onClick={() => { setDraft(summary); setMode(true); }}>
+    <Button ref={editRef} variant="ghost" size="sm" className={`shrink-0 ${REVEAL_BUTTON}`} aria-label="요약 수정" onClick={() => { setDraft(summary); setMode(true); }}>
       <Pencil className="size-3.5" aria-hidden />
-      수정
+      <RevealLabel>수정</RevealLabel>
     </Button>
   );
 
