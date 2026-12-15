@@ -1,14 +1,14 @@
 "use client";
 // 이 경험의 역량 연결: 대표 1개 + 보조 최대 2개. AI가 제안하고 사용자가 확인하거나 바꾼다.
 // 원고 다음 단계이고, 여기서 정한 역량으로 다음 단계에서 역량 키워드를 만든다.
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRight, RefreshCw } from "lucide-react";
 import { generate } from "@/lib/api";
 import { COMPETENCIES } from "@/lib/domain/competencies";
 import { starBody } from "@/lib/domain/context";
 import { normalizeMatches } from "@/lib/domain/matching";
 import { MAX_SECONDARY_COMPETENCIES } from "@/lib/domain/stages";
-import type { Experience, MatchRole } from "@/lib/domain/types";
+import type { CompetencyMatch, Experience, MatchRole } from "@/lib/domain/types";
 import { getStore, useAppStore } from "@/lib/store/useAppStore";
 import { runTask, useAutoTask } from "@/lib/store/useTaskRunner";
 import AutoTextarea from "@/components/ui/AutoTextarea";
@@ -29,8 +29,18 @@ const ROLE_OPTIONS: { value: MatchRole | null; label: string }[] = [
   { value: null, label: "연결 안 함" },
 ];
 
+const ROLE_RANK = { primary: 0, secondary: 1 } as const;
+// 연결한 역량을 위로(대표 → 보조), 연결 안 한 역량은 아래로. 같은 무리 안에서는 역량 7개 순서 그대로
+function sortCompetencies(matches: CompetencyMatch[]) {
+  const rank = (cid: string) => {
+    const m = matches.find((x) => x.competencyId === cid);
+    return m ? ROLE_RANK[m.role] : 2;
+  };
+  return [...COMPETENCIES].sort((a, b) => rank(a.id) - rank(b.id)).map((c) => c.id);
+}
+
 export default function MatchPanel({ experience, onKeyword }: { experience: Experience; onKeyword: () => void }) {
-  const { id, matches, matchesConfirmed } = experience;
+  const { id, matches } = experience;
   const setMatchRole = useAppStore((s) => s.setMatchRole);
   const updateMatchScene = useAppStore((s) => s.updateMatchScene);
   const confirmMatches = useAppStore((s) => s.confirmMatches);
@@ -50,12 +60,20 @@ export default function MatchPanel({ experience, onKeyword }: { experience: Expe
         ? `장면을 적어 주세요: ${emptyScenes.map((c) => c.name).join(", ")}`
         : null;
 
+  // 카드 순서는 화면에 들어올 때·새 제안을 받았을 때만 정한다 (누를 때마다 카드가 위아래로 움직이지 않게, 2026-12-15 사용자 결정)
+  const [sorted, setSorted] = useState<{ id: string; ids: string[]; looseAt: number } | null>(null);
+  if (matches && sorted?.id !== id) setSorted({ id, ids: sortCompetencies(matches), looseAt: matches.length });
+  const order = sorted?.id === id ? sorted.ids : COMPETENCIES.map((c) => c.id);
+  // 순서를 정할 때 연결 안 한 무리가 시작한 자리: 두 무리 사이를 조금 더 띄운다
+  const firstLooseAt = sorted?.id === id ? sorted.looseAt : -1;
+
   // [다시 제안받기]를 기다리는 동안 버튼이 꺼져 키보드 위치를 잃으므로, 끝나면 그 버튼으로 돌려놓는다
   const redoRef = useRef<HTMLButtonElement>(null);
   const redo = async () => {
     const ok = await confirmAction({ title: "역량 연결을 새로 제안받을까요?", body: "지금 고친 내용은 사라져요.", confirmLabel: "다시 제안받기" });
     if (!ok) return;
     await runTask(key, () => draftMatches(id));
+    setSorted(null);
     const now = document.activeElement;
     if (!now || now === document.body) redoRef.current?.focus();
   };
@@ -83,12 +101,9 @@ export default function MatchPanel({ experience, onKeyword }: { experience: Expe
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-lg font-bold sm:text-xl">역량 연결</h2>
-          {/* 늘 같은 설명: AI가 근거를 들어 먼저 연결하고, 사용자는 확인·수정한다 (2026-12-11 사용자 결정).
+          {/* 늘 같은 설명: AI가 근거를 들어 먼저 연결하고, 사용자는 확인·수정한다 (2026-12-11 사용자 결정, 2026-12-15 짧게).
               몇 개 골랐는지·보조가 찼는지는 카드 위 연결 현황 한 줄이 맡는다 */}
-          <p className="mt-1 text-sm text-ink-soft">
-            AI가 원고의 행동을 근거로 이 경험에 맞는 역량을 연결했어요. <br className="max-sm:hidden" />
-            근거가 맞는지 확인하고, 필요하면 대표·보조를 바꾸거나 장면을 고쳐 주세요.
-          </p>
+          <p className="mt-1 text-sm text-ink-soft">AI가 원고의 행동을 근거로 연결했어요. 맞는지 확인하고 필요하면 고쳐 주세요.</p>
         </div>
         {matches && (
           // 테두리 없는 글자 버튼, STAR 원고의 [전체 다시 생성]과 같은 자리·모양 (누르는 영역은 그대로)
@@ -116,15 +131,23 @@ export default function MatchPanel({ experience, onKeyword }: { experience: Expe
               )}
             </p>
             <ul className="mt-2 space-y-2">
-              {COMPETENCIES.map((c) => {
+              {order.map((cid, i) => {
+                const c = COMPETENCIES.find((x) => x.id === cid)!;
                 const m = matches.find((x) => x.competencyId === c.id);
                 const role = m?.role ?? null;
                 return (
-                  <li key={c.id} className={`rounded-xl border p-4 transition-colors duration-150 ${m ? "border-line-strong bg-surface" : "border-line bg-subtle"}`}>
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                  // 연결한 역량 = 장면까지 있는 카드, 연결 안 한 역량 = 이름과 토글만 있는 낮은 줄 (2026-12-15 사용자 결정)
+                  <li
+                    key={c.id}
+                    className={`rounded-xl border transition-colors duration-150 ${m ? "border-line-strong bg-surface p-4" : "border-line bg-subtle px-4 py-3 sm:py-2"} ${i === firstLooseAt && i > 0 ? "!mt-4" : ""}`}
+                  >
+                    <div className={`flex flex-col gap-3 sm:flex-row ${m ? "sm:items-start" : "sm:items-center"}`}>
                       <div className="min-w-0 flex-1">
-                        <p className={`font-semibold ${m ? "" : "text-ink-soft"}`}>{c.name}</p>
-                        <p className="text-sm text-ink-faint">{c.description}</p>
+                        {/* 역량 설명은 늘 보이지 않고 이름에 마우스를 올리면 (7번 반복돼서). 화면 읽기 프로그램에는 그대로 읽힌다 */}
+                        <p className={`font-semibold ${m ? "" : "text-ink-soft"}`} title={c.description}>
+                          {c.name}
+                          <span className="sr-only">: {c.description}</span>
+                        </p>
                       </div>
                       {/* 몽타주 Segmented Control: 세 칸 같은 너비, 선택 칸 = 흰 손잡이. 둥글기 바깥 12px·안쪽 8px(= 바깥 − 여백 4px, 사용자 결정) */}
                       <div role="radiogroup" aria-label={`${c.name} 연결`} onKeyDown={onRoleKey} className="grid shrink-0 grid-cols-3 rounded-lg bg-ink/[0.06] p-1 sm:w-[17rem]">
@@ -153,11 +176,15 @@ export default function MatchPanel({ experience, onKeyword }: { experience: Expe
                       </div>
                     </div>
                     {m && (
-                      <div className="mt-3">
-                        <label htmlFor={`scene-${c.id}`} className="mb-1 block text-xs font-medium text-ink-faint">
-                          이 역량을 보여주는 장면
+                      <div className="relative mt-3">
+                        {/* 라벨 "근거"는 칸 안 왼쪽에 (2026-12-15 사용자 결정): 위 설명의 "근거로 연결했어요. 맞는지 확인"과 같은 말이고, 라벨 줄이 없어져 카드가 낮아진다.
+                            칸은 공통 입력 칸 그대로. 라벨은 문장과 같은 글자 크기·줄 높이·위치(테두리 1 + 안쪽 여백 12px)라 첫 줄 글자 아랫선이 맞는다.
+                            줄이 바뀌면 둘째 줄은 문장 시작점에 맞춰진다 */}
+                        <label htmlFor={`scene-${c.id}`} className="pointer-events-none absolute top-[13px] left-[13px] text-base leading-[1.625] font-semibold text-ink-faint">
+                          근거
                         </label>
                         <AutoTextarea
+                          className="pl-14"
                           id={`scene-${c.id}`}
                           value={m.scene}
                           onChange={(e) => updateMatchScene(id, c.id, e.target.value)}
@@ -190,18 +217,11 @@ export default function MatchPanel({ experience, onKeyword }: { experience: Expe
               </Button>
             </div>
           ) : (
-            // 키워드 단계 이후: 여기서 바꾸면 키워드도 맞춰진다 (새로 연결한 역량의 키워드는 키워드 단계에서 만듦)
-            <div className="flex flex-col gap-3 rounded-xl bg-subtle p-4 sm:flex-row sm:items-center sm:justify-between">
-              {/* 한 문장씩 줄을 나눠 읽기 쉽게 */}
-              <p className="text-[15px] text-ink-soft break-keep">
-                {matchesConfirmed && <span className="block">완성한 경험이라 여기서 고치면 홈에도 바로 반영돼요.</span>}
-                {blockReason ? (
-                  <span id="match-block-reason" className="block font-medium text-ink">{blockReason}</span>
-                ) : (
-                  <span className="block">역량을 바꾸면 키워드도 맞춰서 바뀌어요.</span>
-                )}
-              </p>
-              <Button variant="secondary" size="sm" className="shrink-0 self-end whitespace-nowrap sm:self-auto" disabled={!canConfirm} aria-describedby={blockReason ? "match-block-reason" : undefined} onClick={() => { confirmMatches(id); onKeyword(); }}>
+            // 키워드 단계 이후: 안내 상자 없이 버튼만, 원고의 [다음] 버튼과 같은 자리. 넘어갈 수 없을 때만 이유를 옆에 (2026-12-15 사용자 결정)
+            // 여기서 바꾸면 키워드도 맞춰진다 (새로 연결한 역량의 키워드는 키워드 단계에서 만듦)
+            <div className="flex flex-col items-end gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
+              {blockReason && <p id="match-block-reason" className="text-right text-sm text-ink-soft">{blockReason}</p>}
+              <Button variant="secondary" className="shrink-0 whitespace-nowrap" disabled={!canConfirm} aria-describedby={blockReason ? "match-block-reason" : undefined} onClick={() => { confirmMatches(id); onKeyword(); }}>
                 역량 키워드로
                 <ArrowRight className="size-4" aria-hidden />
               </Button>

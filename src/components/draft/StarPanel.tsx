@@ -131,9 +131,12 @@ function EditorButtons({ onCancel, onSave, disabled, noteId }: { onCancel: () =>
    마우스를 올리거나 키보드로 오면 그 버튼만 왼쪽으로 늘어나며 글자가 나온다(버튼 묶음이 오른쪽 끝이라 마우스 아래 버튼은 그대로).
    터치 기기는 아이콘만. 화면 읽기 프로그램은 aria-label("상황 직접 수정")로 읽는다 */
 const REVEAL_LABEL =
-  "max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-[max-width,opacity,padding] duration-150 motion-reduce:transition-none " +
-  "pointer-fine:group-hover/btn:max-w-24 pointer-fine:group-hover/btn:ps-1.5 pointer-fine:group-hover/btn:opacity-100 " +
-  "group-focus-visible/btn:max-w-24 group-focus-visible/btn:ps-1.5 group-focus-visible/btn:opacity-100";
+  // 스르륵: 폭은 0.35초 동안 끝에서 천천히 멈추고, 글자는 폭이 조금 열린 뒤 따라 나타난다 (2026-12-15 사용자 요청, 0.15초는 너무 빨랐음)
+  // 최대 폭은 가장 긴 글자("다시 생성")에 맞춘다: 너무 넓으면 전환 앞부분에 다 열려 빨라 보인다
+  "max-w-0 overflow-hidden whitespace-nowrap opacity-0 motion-reduce:transition-none " +
+  "[transition:max-width_350ms_cubic-bezier(0.22,1,0.36,1),padding_350ms_cubic-bezier(0.22,1,0.36,1),opacity_250ms_ease-out_80ms] " +
+  "pointer-fine:group-hover/btn:max-w-[4.6em] pointer-fine:group-hover/btn:ps-1.5 pointer-fine:group-hover/btn:opacity-100 " +
+  "group-focus-visible/btn:max-w-[4.6em] group-focus-visible/btn:ps-1.5 group-focus-visible/btn:opacity-100";
 
 function BlockCard({ experienceId, block, star }: { experienceId: string; block: (typeof BLOCKS)[number]; star: StarDraft }) {
   const editStar = useAppStore((s) => s.editStar);
