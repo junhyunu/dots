@@ -141,7 +141,8 @@ export default function MatchPanel({ experience, onKeyword }: { experience: Expe
                     key={c.id}
                     className={`rounded-xl border transition-colors duration-150 ${m ? "border-line-strong bg-surface p-4" : "border-line bg-subtle px-4 py-3 sm:py-2"} ${i === firstLooseAt && i > 0 ? "!mt-4" : ""}`}
                   >
-                    <div className={`flex flex-col gap-3 sm:flex-row ${m ? "sm:items-start" : "sm:items-center"}`}>
+                    {/* 이름은 토글과 가운데 줄 맞춤 (설명을 뺀 뒤 이름이 위에 붙어 비어 보여서, 2026-12-15 사용자 결정) */}
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                       <div className="min-w-0 flex-1">
                         {/* 역량 설명은 늘 보이지 않고 이름에 마우스를 올리면 (7번 반복돼서). 화면 읽기 프로그램에는 그대로 읽힌다 */}
                         <p className={`font-semibold ${m ? "" : "text-ink-soft"}`} title={c.description}>
@@ -149,8 +150,9 @@ export default function MatchPanel({ experience, onKeyword }: { experience: Expe
                           <span className="sr-only">: {c.description}</span>
                         </p>
                       </div>
-                      {/* 몽타주 Segmented Control: 세 칸 같은 너비, 선택 칸 = 흰 손잡이. 둥글기 바깥 12px·안쪽 8px(= 바깥 − 여백 4px, 사용자 결정) */}
-                      <div role="radiogroup" aria-label={`${c.name} 연결`} onKeyDown={onRoleKey} className="grid shrink-0 grid-cols-3 rounded-lg bg-ink/[0.06] p-1 sm:w-[17rem]">
+                      {/* 몽타주 Segmented Control: 세 칸 같은 너비, 선택 칸 = 흰 손잡이. 둥글기 바깥 12px·안쪽 8px(= 바깥 − 여백 4px, 사용자 결정).
+                          마우스 기기 640px 이상은 칸 32px·폭 248px로 작게, 터치 기기는 40px 그대로 (2026-12-15 사용자 결정) */}
+                      <div role="radiogroup" aria-label={`${c.name} 연결`} onKeyDown={onRoleKey} className="grid shrink-0 grid-cols-3 rounded-lg bg-ink/[0.06] p-1 sm:w-[17rem] sm:pointer-fine:w-[15.5rem]">
                         {ROLE_OPTIONS.map((o) => {
                           const active = role === o.value;
                           const blocked = o.value === "secondary" && role !== "secondary" && secondaryCount >= MAX_SECONDARY_COMPETENCIES;
@@ -165,7 +167,7 @@ export default function MatchPanel({ experience, onKeyword }: { experience: Expe
                               title={blocked ? `보조 역량은 최대 ${MAX_SECONDARY_COMPETENCIES}개예요` : undefined}
                               aria-describedby={blocked ? "secondary-full" : undefined}
                               onClick={() => setMatchRole(id, c.id, o.value)}
-                              className={`min-h-10 cursor-pointer whitespace-nowrap rounded-[8px] px-2 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:text-disabled ${
+                              className={`min-h-10 cursor-pointer whitespace-nowrap sm:pointer-fine:min-h-8 rounded-[8px] px-2 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:text-disabled ${
                                 active ? "bg-surface text-ink shadow-[0_1px_3px_rgb(23_23_23/0.12)]" : "text-ink-faint hover:text-ink"
                               }`}
                             >
