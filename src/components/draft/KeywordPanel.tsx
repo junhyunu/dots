@@ -15,6 +15,7 @@ import { getStore, useAppStore } from "@/lib/store/useAppStore";
 import { runTask, useAutoTask, useTask } from "@/lib/store/useTaskRunner";
 import AutoTextarea from "@/components/ui/AutoTextarea";
 import Button from "@/components/ui/Button";
+import { REVEAL_BUTTON, RevealLabel } from "@/components/ui/RevealLabel";
 import TaskState from "@/components/ui/TaskState";
 import { confirmAction } from "@/components/ui/ConfirmDialog";
 import { href } from "@/lib/mode";
@@ -160,7 +161,7 @@ export default function KeywordPanel({ experience, onStory, onMatch }: { experie
     <div className="space-y-4">
       <div>
         <h2 ref={titleRef} tabIndex={-1} className="text-lg font-bold focus:outline-none sm:text-xl">역량 키워드</h2>
-        <p className="mt-1 text-sm text-ink-soft">연결한 역량마다 이 경험으로 어필할 키워드를 하나씩 만들었어요. 키워드를 누르면 그 키워드를 설명하는 한 문장이 보여요.</p>
+        <p className="mt-1 text-sm text-ink-soft">연결한 역량마다 이 경험으로 어필할 키워드를 만들었어요.</p>
       </div>
 
       <TaskState status={status} loadingText="연결한 역량에 맞는 키워드를 만들고 있어요" />
@@ -214,30 +215,31 @@ export default function KeywordPanel({ experience, onStory, onMatch }: { experie
                 <p className="mt-1 text-lg font-semibold">{current.keyword}</p>
                 <p className="mt-1 leading-relaxed">{current.sentence}</p>
                 <TaskState status={rewriteStatus} loadingText="이 역량의 키워드를 다시 쓰고 있어요" />
+                {/* 평소 아이콘만, 올리면 글자 (STAR 원고 블록 버튼과 같은 공통 규칙 ui/RevealLabel, 2026-12-15 사용자 결정) */}
                 <div className="mt-4 flex flex-wrap justify-end gap-2">
-                  <Button ref={editRef} variant="ghost" size="sm" onClick={() => setEditing(true)}>
+                  <Button ref={editRef} variant="ghost" size="sm" className={REVEAL_BUTTON} onClick={() => setEditing(true)} aria-label="키워드 수정">
                     <Pencil className="size-3.5" aria-hidden />
-                    수정
+                    <RevealLabel>수정</RevealLabel>
                   </Button>
-                  <Button ref={rewriteRef} variant="secondary" size="sm" loading={rewriteStatus?.state === "loading"} onClick={rewrite}>
+                  <Button
+                    ref={rewriteRef}
+                    variant="ghost"
+                    size="sm"
+                    className={REVEAL_BUTTON}
+                    loading={rewriteStatus?.state === "loading"}
+                    onClick={rewrite}
+                    aria-label="키워드 다시 쓰기"
+                  >
                     {rewriteStatus?.state !== "loading" && <RefreshCw className="size-3.5" aria-hidden />}
-                    다시 쓰기
+                    <RevealLabel>다시 쓰기</RevealLabel>
                   </Button>
                 </div>
               </>
             )}
           </section>
 
-          {primaryId ? (
-            // 별·파란 글자 없이 (2026-12-03 사용자 결정). [역량 연결]은 밑줄·굵기로 눌리는 곳임을 보인다
-            <p className="text-sm text-ink-soft">
-              대표 키워드는 대표 역량({competencyName(primaryId)})의 키워드예요. 바꾸려면{" "}
-              <button type="button" onClick={onMatch} className="cursor-pointer font-semibold text-ink underline underline-offset-2">
-                역량 연결
-              </button>
-              에서 대표 역량을 바꿔 주세요.
-            </p>
-          ) : (
+          {/* 대표는 키워드 버튼의 별·카드의 배지로 보이고, 바꾸는 곳은 바로 앞 단계(역량 연결)라 안내 문장은 뺌 (2026-12-15 사용자 결정) */}
+          {!primaryId && (
             // 완성한 경험에서 대표를 뺀 경우: "(없음)의 키워드" 대신 지금 상태와 할 일을 알려 준다
             <p role="status" className="flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-text">
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -255,7 +257,7 @@ export default function KeywordPanel({ experience, onStory, onMatch }: { experie
             <div ref={doneRef} tabIndex={-1} className="rounded-xl border border-ok/30 bg-ok-soft p-4 focus:outline-none">
               <p className="flex items-center gap-2 font-medium text-ok">
                 <CheckCircle2 className="size-4" aria-hidden />
-                경험을 완성했어요. 여기서 고치면 홈에도 바로 반영돼요.
+                경험을 완성했어요.
               </p>
               <p className="mt-1 pl-6 text-[15px] text-ink-soft">홈 카드에서 원고를 파일(TXT·Word·MD)로 내려받을 수 있어요.</p>
               {!hasStory && <p className="mt-1 pl-6 text-[15px] text-ink-soft">이 경험을 자기소개서 글로 다듬어 볼까요?</p>}
@@ -266,17 +268,20 @@ export default function KeywordPanel({ experience, onStory, onMatch }: { experie
                   {hasStory ? "스토리 보기" : "스토리로 완성하기"}
                   <ArrowRight className="size-4" aria-hidden />
                 </Button>
-                <Button variant="secondary" onClick={() => setView("new")}>
-                  <Plus className="size-4" aria-hidden />
-                  새 경험 정리하기
-                </Button>
-                <Link
-                  href={href("/")}
-                  className="press inline-flex min-h-12 items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-surface px-5 font-semibold"
-                >
-                  <Home className="size-4" aria-hidden />
-                  홈에서 보기
-                </Link>
+                {/* 휴대폰은 보조 버튼 둘을 한 줄에 반씩 (상자가 낮아지고 주요 버튼이 돋보이게, 2026-12-15 사용자 결정). 자리가 좁아 아이콘은 PC에서만 */}
+                <div className="grid grid-cols-2 gap-2 sm:flex">
+                  <Button variant="secondary" className="max-sm:px-3" onClick={() => setView("new")}>
+                    <Plus className="size-4 max-sm:hidden" aria-hidden />
+                    새 경험 정리하기
+                  </Button>
+                  <Link
+                    href={href("/")}
+                    className="press inline-flex min-h-12 items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 font-semibold sm:px-5"
+                  >
+                    <Home className="size-4 max-sm:hidden" aria-hidden />
+                    홈에서 보기
+                  </Link>
+                </div>
               </div>
             </div>
           ) : (
