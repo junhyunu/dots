@@ -127,6 +127,14 @@ function EditorButtons({ onCancel, onSave, disabled, noteId }: { onCancel: () =>
   );
 }
 
+/* 블록의 [수정] [다시 생성]은 평소 아이콘만 (블록 5개 × 버튼 2개의 글자가 원고보다 먼저 보여서, 2026-12-15 사용자 결정).
+   마우스를 올리거나 키보드로 오면 그 버튼만 왼쪽으로 늘어나며 글자가 나온다(버튼 묶음이 오른쪽 끝이라 마우스 아래 버튼은 그대로).
+   터치 기기는 아이콘만. 화면 읽기 프로그램은 aria-label("상황 직접 수정")로 읽는다 */
+const REVEAL_LABEL =
+  "max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-[max-width,opacity,padding] duration-150 motion-reduce:transition-none " +
+  "pointer-fine:group-hover/btn:max-w-24 pointer-fine:group-hover/btn:ps-1.5 pointer-fine:group-hover/btn:opacity-100 " +
+  "group-focus-visible/btn:max-w-24 group-focus-visible/btn:ps-1.5 group-focus-visible/btn:opacity-100";
+
 function BlockCard({ experienceId, block, star }: { experienceId: string; block: (typeof BLOCKS)[number]; star: StarDraft }) {
   const editStar = useAppStore((s) => s.editStar);
   const [editing, setEditing] = useState(false);
@@ -149,19 +157,20 @@ function BlockCard({ experienceId, block, star }: { experienceId: string; block:
         <h3 id={`blk-${block.id}`} className="flex-1 font-semibold">{block.name}</h3>
         {!editing && (
           <>
-            <Button ref={editRef} variant="ghost" size="sm" onClick={() => setEditing(true)} aria-label={`${block.name} 직접 수정`}>
+            <Button ref={editRef} variant="ghost" size="sm" className="group/btn gap-0!" onClick={() => setEditing(true)} aria-label={`${block.name} 직접 수정`}>
               <Pencil className="size-3.5" aria-hidden />
-              <span className="hidden sm:inline">수정</span>
+              <span className={REVEAL_LABEL}>수정</span>
             </Button>
             <Button
               variant="ghost"
               size="sm"
+              className="group/btn gap-0!"
               loading={status?.state === "loading"}
               onClick={() => void runTask(key, () => draftStar(experienceId, block.id))}
               aria-label={`${block.name} 다시 생성`}
             >
               {status?.state !== "loading" && <RefreshCw className="size-3.5" aria-hidden />}
-              <span className="hidden sm:inline">다시 생성</span>
+              <span className={REVEAL_LABEL}>다시 생성</span>
             </Button>
           </>
         )}
@@ -219,7 +228,8 @@ export default function StarPanel({ experience }: { experience: Experience }) {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 ref={titleRef} tabIndex={-1} className="text-lg font-bold focus:outline-none sm:text-2xl">STAR 경험 원고</h2>
-          <p className="mt-1 text-sm text-ink-soft">답변에 없는 수치·성과·감정은 넣지 않았어요. 블록마다 직접 고치거나 다시 생성할 수 있어요.</p>
+          {/* 고치기·다시 생성은 블록의 버튼이 보여 주므로 설명은 믿고 써도 된다는 한 문장만 (2026-12-15 사용자 결정) */}
+          <p className="mt-1 text-sm text-ink-soft">답변에 없는 수치·성과·감정은 넣지 않았어요.</p>
         </div>
         {star && (
           // 테두리 없는 글자 버튼 (2026-12-10 사용자 결정). 누르는 영역은 그대로(터치 44px·마우스 40px),
@@ -247,15 +257,9 @@ export default function StarPanel({ experience }: { experience: Experience }) {
             <BlockCard key={b.id} experienceId={id} block={b} star={star} />
           ))}
           <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end">
-            {experience.status !== "drafting" && (
+            {/* 원고를 직접 고친 적이 있을 때만 (2026-12-15 사용자 결정). 내려받기 안내는 경험 완성 안내에만 둔다 */}
+            {experience.status !== "drafting" && star.edited && (
               <p className="text-sm text-ink-faint sm:mr-auto">원고를 고쳤다면 역량 키워드·연결도 다시 생성해 보세요.</p>
-            )}
-            {experience.status === "drafting" && (
-              // 내려받기는 홈 카드에만 있어서 미리 알려 준다 (2026-11-04 사용자 결정)
-              <p className="text-sm text-ink-faint sm:mr-auto">
-                역량 키워드까지 마치고 경험을 완성하면, <br className="max-sm:hidden" />
-                홈에서 원고를 파일(TXT·Word·MD)로 내려받을 수 있어요.
-              </p>
             )}
             {experience.status === "drafting" && (
               <Button className="shrink-0 whitespace-nowrap" onClick={() => confirmStar(id)}>

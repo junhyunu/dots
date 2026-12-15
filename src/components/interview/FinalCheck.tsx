@@ -1,6 +1,6 @@
 "use client";
 // 5단계가 끝난 뒤 한 번만 하는 전체 점검. 물을 것이 없으면 바로 원고 단계로 넘어간다.
-import { CheckCircle2, FileText } from "lucide-react";
+import { Check, CheckCircle2, FileText } from "lucide-react";
 import { generate } from "@/lib/api";
 import { toContext } from "@/lib/domain/context";
 import { MAX_FINAL_CHECK_QUESTIONS } from "@/lib/domain/stages";
@@ -34,6 +34,18 @@ export default function FinalCheck({ experience }: { experience: Experience }) {
     if (round) submitRound(id, round.id, closedByUser);
     finishFinalCheck(id);
   };
+
+  // 물을 빈틈이 없어 그냥 지나간 점검은 끝난 단계 카드와 같은 한 줄로 (큰 제목 없이, 2026-12-15 사용자 결정)
+  if (interview.currentStage === "complete" && !round)
+    return (
+      <section aria-labelledby="final-check" className="flex min-h-11 items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-1.5 sm:px-6">
+        <Check className="size-4 shrink-0 text-primary-text" aria-hidden />
+        <h2 id="final-check" className="shrink-0 font-semibold">
+          전체 점검<span className="sr-only"> (완료)</span>
+        </h2>
+        <p className="min-w-0 text-sm text-ink-soft">더 여쭤볼 빈틈이 없었어요</p>
+      </section>
+    );
 
   return (
     <section ref={sectionRef} tabIndex={-1} aria-labelledby="final-check" className="scroll-mt-[calc(var(--top-offset)+5rem)] rounded-2xl border border-line bg-surface p-4 focus:outline-none sm:p-6 lg:scroll-mt-[calc(var(--top-offset)+2rem)]">
@@ -70,7 +82,7 @@ export default function FinalCheck({ experience }: { experience: Experience }) {
       {interview.currentStage === "complete" && (
         <p className="mt-4 flex items-center gap-2 text-ink-soft">
           <CheckCircle2 className="size-4 text-ok" aria-hidden />
-          {round ? "점검을 마쳤어요." : "더 여쭤볼 빈틈이 없었어요."} 원고는 ‘STAR 원고’ 탭에서 볼 수 있어요.
+          점검을 마쳤어요. 원고는 ‘STAR 원고’ 탭에서 볼 수 있어요.
         </p>
       )}
     </section>

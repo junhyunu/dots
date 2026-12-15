@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Lock, Trash2 } from "lucide-react";
+import { Lock, Trash2 } from "lucide-react";
 import { storyWritten } from "@/lib/domain/text";
 import type { Experience, ExperienceStatus } from "@/lib/domain/types";
 import { useAppStore } from "@/lib/store/useAppStore";
@@ -154,7 +154,8 @@ export default function ExperienceWorkspace({ experience, initialStep }: { exper
             const enabled = isEnabled(s.id, i);
             const locked = s.id === "story" && storyLocked;
             const current = s.id === step;
-            // 잠긴 탭에는 체크를 달지 않는다 (완성 전에 써 둔 스토리가 있어도 '다 함'과 '잠김'이 함께 보이지 않게)
+            // 끝난 탭은 보이는 체크 없이 화면 읽기용 "(완료)"만 (2026-12-15 사용자 결정, 글·표시 줄이기)
+            // 잠긴 탭은 '완료'로 치지 않는다 (완성 전에 써 둔 스토리가 있어도 '다 함'과 '잠김'이 함께 읽히지 않게)
             const done = s.id === "story" ? !locked && experience.stories.some(storyWritten) : i < reached || (i === reached && experience.status === "done");
             // 경험을 완성했는데 스토리가 아직 없으면 다음 할 일로 작은 점을 단다
             const nudge = s.id === "story" && experience.status === "done" && !done && !current;
@@ -175,7 +176,6 @@ export default function ExperienceWorkspace({ experience, initialStep }: { exper
                         : "border-transparent text-ink-soft hover:text-ink disabled:text-disabled"
                   }`}
                 >
-                  {done && <Check className="size-4" aria-hidden />}
                   {locked && <Lock className="size-3.5" aria-hidden />}
                   <span className="text-xs tabular-nums">{i + 1}</span>
                   <span className="sm:hidden">{s.short}</span>
