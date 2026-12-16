@@ -2,6 +2,7 @@
 // 메인 홈: 상단 바 → 타이틀 → 역량 물감 7개 → 선택한 역량의 경험 결과물 카드 → 역량 탭
 import { useCallback, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
+import { Outfit } from "next/font/google";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { EXAMPLES } from "@/content/examples";
 import { COMPETENCIES } from "@/lib/domain/competencies";
@@ -12,6 +13,9 @@ import { DotsWordmark } from "@/components/brand/DotsLogo";
 import ThemeToggle from "@/components/brand/ThemeToggle";
 import FeedbackButton from "@/components/feedback/FeedbackButton";
 import PaintGroup from "./paint/PaintGroup";
+
+// 홈 타이틀 전용 영어 글꼴(한글 없음). 물감이 강해서 글자는 가늘고 고르게: 굵기 400 하나만 (2026-12-16 사용자 결정)
+const outfit = Outfit({ subsets: ["latin"], weight: "400", display: "swap" });
 import ExperienceDeck from "./cards/ExperienceDeck";
 import CompetencyTabs from "./cards/CompetencyTabs";
 import EmptyCompetency from "./cards/EmptyCompetency";
@@ -58,21 +62,23 @@ export default function HomePage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* 중앙 상단: 타이틀 (ux-writing C안) */}
+        {/* 중앙 상단: 영어 타이틀(Outfit) + 한글 한 줄 */}
         <section aria-labelledby="hero-title" className="flex flex-col items-center pb-12 pt-16 text-center sm:pb-16 sm:pt-24">
           <p className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-sm text-ink-soft">
             <Sparkles className="size-3.5" aria-hidden />
             자기소개서·면접 경험 정리
           </p>
-          <h1 id="hero-title" className="mt-6 text-[36px] font-bold leading-[1.334] tracking-[-0.027em] break-keep sm:text-[56px] sm:leading-[1.286] sm:tracking-[-0.0319em]">
-            점을 이으면,
+          <h1
+            id="hero-title"
+            lang="en"
+            className={`${outfit.className} mt-6 text-[length:clamp(32px,11.2vw,42px)] font-normal leading-[1.08] tracking-[-0.03em] sm:text-[72px]`}
+          >
+            Connect the dots.
             <br />
-            나의 이야기가 돼요
+            Tell your story.
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-ink-soft break-keep sm:text-xl">
-            흩어진 경험을 하나씩 정리하면 역량이 채워져요.
-            <br />
-            비어 있는 역량은 다음에 꺼낼 경험을 알려줘요.
+          <p className="mt-6 max-w-xl text-lg text-ink-soft text-balance break-keep sm:text-xl">
+            경험을 하나씩 정리하면 역량에 색이 채워져요.
           </p>
           {/* 물감 한 줄 모양 버튼: 모양(mask) 위에 버튼 파랑을 칠하고 빛·그늘(shade)을 겹친다. 상태는 globals.css의 .paint-cta */}
           <Link
