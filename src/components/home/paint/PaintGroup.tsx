@@ -1,11 +1,14 @@
 "use client";
-// 역량 구슬 7개. 태블릿 이상은 한 줄, 모바일은 캐러셀(가운데 온 구슬이 선택됨).
+// 역량 물감 7개. 태블릿 이상은 한 줄, 모바일은 캐러셀(가운데 온 물감이 선택됨).
 // 키보드: 하나의 라디오 그룹 — Tab으로 들어와 ←→(↑↓)로 이동하며 선택, Home/End.
-import { useCallback, useEffect, useRef, type KeyboardEvent } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+// 색 바꾸기: 물감 오른쪽 위 팔레트 버튼 → 팔레트 창. 마우스 기기는 올리거나 키보드로 오면, 터치 기기는 고른 물감에만 보인다.
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { ChevronLeft, ChevronRight, Palette } from "lucide-react";
 import { COMPETENCIES } from "@/lib/domain/competencies";
+import { DEFAULT_PAINT_COLORS, PAINT_COLORS_KEY, parsePaintColors, serializePaintColors, type PaintColors } from "@/lib/domain/paintColors";
 import type { CompetencyId } from "@/lib/domain/types";
-import GlassOrb from "./GlassOrb";
+import PaintBlob from "./PaintBlob";
+import PalettePopover from "./PalettePopover";
 
 interface Props {
   selected: CompetencyId;
@@ -32,27 +35,45 @@ function useArrowKeys(selected: CompetencyId, onSelect: (id: CompetencyId) => vo
   };
 }
 
-/** 화면 밖이면 구슬 애니메이션을 멈춘다 */
-function usePauseOffscreen(ref: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => el.setAttribute("data-orbs-paused", String(!entry.isIntersecting)));
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ref]);
+/** 바꾼 물감 색: 경험 데이터와 따로 이 브라우저에 기억한다 (홈은 브라우저에서만 그려서 처음부터 읽어도 된다) */
+function usePaintColors() {
+  const [colors, setColors] = useState<PaintColors>(() => {
+    try {
+      return parsePaintColors(localStorage.getItem(PAINT_COLORS_KEY));
+    } catch {
+      return { ...DEFAULT_PAINT_COLORS };
+    }
+  });
+  const setColor = useCallback((id: CompetencyId, hex: string) => {
+    setColors((prev) => {
+      if (prev[id] === hex) return prev;
+      const next = { ...prev, [id]: hex };
+      try {
+        localStorage.setItem(PAINT_COLORS_KEY, serializePaintColors(next));
+      } catch {
+        // 저장할 수 없는 브라우저면 이번 화면에서만 바뀐다
+      }
+      return next;
+    });
+  }, []);
+  return [colors, setColor] as const;
 }
 
-// 선택 표시는 구슬의 빛(= 경험이 있는지)과 섞이지 않게 따로 보여 준다:
-// 구슬 아래 잉크색 막대 + (한 줄 배치에서) 선택 안 된 구슬은 조금 작고 흐리게
-function OrbButton({ id, name, count, selected, onSelect, compact, dim, refFn }: {
-  id: CompetencyId; name: string; count: number; selected: boolean; onSelect: (id: CompetencyId) => void; compact?: boolean;
-  /** 선택 안 된 구슬을 작고 흐리게 (모바일 캐러셀은 자체 크기 변화가 있어 쓰지 않음) */
+type Where = "row" | "slide";
+
+// 선택 표시는 물감 색과 섞이지 않게 따로 보여 준다(색은 사용자가 바꾸는 것이라 뜻이 없다):
+// 물감 아래 잉크색 막대 + (한 줄 배치에서) 선택 안 된 물감은 조금 작게
+function PaintButton({ id, name, count, color, selected, onSelect, compact, dim, refFn, paletteOpen, onPalette, paletteRef }: {
+  id: CompetencyId; name: string; count: number; color: string; selected: boolean; onSelect: (id: CompetencyId) => void; compact?: boolean;
+  /** 선택 안 된 물감을 조금 작게 (모바일 캐러셀은 자체 크기 변화가 있어 쓰지 않음) */
   dim?: boolean;
   refFn: (el: HTMLButtonElement | null) => void;
+  paletteOpen: boolean;
+  onPalette: (cell: HTMLElement) => void;
+  paletteRef: (el: HTMLButtonElement | null) => void;
 }) {
   return (
-    <div>
+    <div className="group relative">
       <button
         ref={refFn}
         type="button"
@@ -61,16 +82,31 @@ function OrbButton({ id, name, count, selected, onSelect, compact, dim, refFn }:
         aria-label={`${name}, ${count ? `경험 ${count}개` : "경험 없음"}`}
         tabIndex={selected ? 0 : -1}
         onClick={() => onSelect(id)}
-        className="orb-button block w-full cursor-pointer rounded-full focus-visible:outline-offset-4"
+        className="paint-button block w-full cursor-pointer rounded-xl focus-visible:outline-offset-4"
       >
-        <span
-          className={`block transition-[transform,opacity] duration-300 ease-out ${
-            dim && !selected ? "scale-90 opacity-75 motion-reduce:scale-100" : ""
-          }`}
-        >
-          <GlassOrb competencyId={id} name={name} count={count} selected={selected} compact={compact} />
+        <span className={`block transition-transform duration-300 ease-out ${dim && !selected ? "scale-90 motion-reduce:scale-100" : ""}`}>
+          <PaintBlob competencyId={id} name={name} count={count} color={color} compact={compact} />
         </span>
       </button>
+      {/* 팔레트 버튼: 경험이 있는 물감만. 라디오 버튼 안에 넣을 수 없어 옆에 겹쳐 둔다.
+          Tab 순서에는 고른 물감의 것만(라디오 묶음 바로 다음), 나머지는 마우스로 */}
+      {count > 0 && (
+        <button
+          ref={paletteRef}
+          type="button"
+          data-palette-button
+          aria-label={`${name} 물감 색 바꾸기`}
+          aria-haspopup="dialog"
+          aria-expanded={paletteOpen}
+          tabIndex={selected ? 0 : -1}
+          onClick={(e) => onPalette(e.currentTarget.parentElement!)}
+          className={`absolute top-0 right-[4%] flex size-11 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink shadow-[0_4px_12px_-4px_rgb(0_0_0/0.25)] transition-opacity duration-150 md:pointer-fine:size-9 pointer-fine:group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 pointer-coarse:opacity-100 ${
+            paletteOpen ? "opacity-100" : "opacity-0"
+          } ${selected ? "" : "pointer-coarse:hidden"}`}
+        >
+          <Palette className="size-[18px]" aria-hidden />
+        </button>
+      )}
       <span
         aria-hidden
         className={`mx-auto mt-3 block h-1 w-8 rounded-full bg-ink transition-[transform,opacity] duration-200 ease-out ${
@@ -81,12 +117,36 @@ function OrbButton({ id, name, count, selected, onSelect, compact, dim, refFn }:
   );
 }
 
-export default function OrbGroup({ selected, counts, onSelect }: Props) {
+export default function PaintGroup({ selected, counts, onSelect }: Props) {
   const rowRefs = useRef<Partial<Record<CompetencyId, HTMLButtonElement | null>>>({});
   const slideRefs = useRef<Partial<Record<CompetencyId, HTMLButtonElement | null>>>({});
   const wrapRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  usePauseOffscreen(wrapRef);
+  const [colors, setColor] = usePaintColors();
+
+  // ----- 팔레트 창: 한 번에 하나, 누른 물감 칸 바로 아래에 (화면 밖으로 나가지 않게 좌우를 맞춤) -----
+  const [palette, setPalette] = useState<{ id: CompetencyId; where: Where; style: CSSProperties } | null>(null);
+  const paletteRefs = useRef<Partial<Record<`${Where}:${CompetencyId}`, HTMLButtonElement | null>>>({});
+  const togglePalette = (id: CompetencyId, where: Where, cell: HTMLElement) => {
+    const wrap = wrapRef.current;
+    if (!wrap || (palette?.id === id && palette.where === where)) return setPalette(null);
+    const w = wrap.getBoundingClientRect();
+    const c = cell.getBoundingClientRect();
+    const width = Math.min(320, w.width);
+    const left = Math.min(w.width - width, Math.max(0, c.left + c.width / 2 - w.left - width / 2));
+    setPalette({ id, where, style: { top: c.bottom - w.top + 8, left, width } });
+  };
+  const closePalette = (refocus: boolean) => {
+    if (refocus && palette) paletteRefs.current[`${palette.where}:${palette.id}`]?.focus({ preventScroll: true });
+    setPalette(null);
+  };
+  // 다른 물감을 고르거나(넘기기 포함) 창 크기가 바뀌면 자리가 어긋나므로 닫는다
+  useEffect(() => setPalette(null), [selected]);
+  useEffect(() => {
+    const close = () => setPalette(null);
+    window.addEventListener("resize", close);
+    return () => window.removeEventListener("resize", close);
+  }, []);
 
   const onRowKey = useArrowKeys(selected, onSelect, (id) => rowRefs.current[id]?.focus());
   const onSlideKey = useArrowKeys(selected, onSelect, (id) => slideRefs.current[id]?.focus({ preventScroll: true }));
@@ -130,7 +190,7 @@ export default function OrbGroup({ selected, counts, onSelect }: Props) {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(paint);
       clearTimeout(settle);
-      // 스크롤이 멈추면 가운데 구슬을 선택
+      // 스크롤이 멈추면 가운데 물감을 선택
       settle = setTimeout(() => {
         const id = nearest();
         if (id && id !== selectedRef.current) {
@@ -150,7 +210,7 @@ export default function OrbGroup({ selected, counts, onSelect }: Props) {
     };
   }, [paint, nearest, onSelect]);
 
-  // 탭·키보드로 선택이 바뀌면 그 구슬을 가운데로
+  // 탭·키보드로 선택이 바뀌면 그 물감을 가운데로
   useEffect(() => {
     if (fromScroll.current) {
       fromScroll.current = false;
@@ -161,7 +221,7 @@ export default function OrbGroup({ selected, counts, onSelect }: Props) {
     if (!track || !el || track.offsetParent === null) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // 버튼을 감싼 상자가 아니라 슬라이드 칸 자체를 기준으로 가운데에 맞춘다
-    const slide = el.closest<HTMLElement>(".orb-slide");
+    const slide = el.closest<HTMLElement>(".paint-slide");
     if (!slide) return;
     track.scrollTo({ left: slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" });
   }, [selected]);
@@ -178,19 +238,23 @@ export default function OrbGroup({ selected, counts, onSelect }: Props) {
   };
 
   return (
-    <div ref={wrapRef}>
+    <div ref={wrapRef} className="relative">
       {/* 태블릿 이상: 한 줄 */}
       <div role="radiogroup" aria-label="역량 선택" onKeyDown={onRowKey} className="hidden grid-cols-7 gap-3 md:grid lg:gap-6">
         {COMPETENCIES.map((c) => (
-          <OrbButton
+          <PaintButton
             key={c.id}
             id={c.id}
             name={c.name}
             count={counts[c.id]}
+            color={colors[c.id]}
             selected={selected === c.id}
             onSelect={onSelect}
             dim
             refFn={(el) => void (rowRefs.current[c.id] = el)}
+            paletteOpen={palette?.id === c.id && palette.where === "row"}
+            onPalette={(cell) => togglePalette(c.id, "row", cell)}
+            paletteRef={(el) => void (paletteRefs.current[`row:${c.id}`] = el)}
           />
         ))}
       </div>
@@ -202,18 +266,22 @@ export default function OrbGroup({ selected, counts, onSelect }: Props) {
           role="radiogroup"
           aria-label="역량 선택 (옆으로 넘겨 보세요)"
           onKeyDown={onSlideKey}
-          className="orb-track -mx-4 flex overflow-x-auto py-4 [padding-inline:calc(50%-21vw)]"
+          className="paint-track -mx-4 flex overflow-x-auto py-4 [padding-inline:calc(50%-21vw)]"
         >
           {COMPETENCIES.map((c) => (
-            <div key={c.id} className="orb-slide w-[42vw] shrink-0 px-[3vw]">
-              <OrbButton
+            <div key={c.id} className="paint-slide w-[42vw] shrink-0 px-[3vw]">
+              <PaintButton
                 id={c.id}
                 name={c.name}
                 count={counts[c.id]}
+                color={colors[c.id]}
                 selected={selected === c.id}
                 onSelect={onSelect}
                 compact
                 refFn={(el) => void (slideRefs.current[c.id] = el)}
+                paletteOpen={palette?.id === c.id && palette.where === "slide"}
+                onPalette={(cell) => togglePalette(c.id, "slide", cell)}
+                paletteRef={(el) => void (paletteRefs.current[`slide:${c.id}`] = el)}
               />
             </div>
           ))}
@@ -244,6 +312,17 @@ export default function OrbGroup({ selected, counts, onSelect }: Props) {
           </button>
         </div>
       </div>
+      {palette && (
+        <PalettePopover
+          key={`${palette.where}:${palette.id}`}
+          name={COMPETENCIES.find((c) => c.id === palette.id)!.name}
+          color={colors[palette.id]}
+          defaultColor={DEFAULT_PAINT_COLORS[palette.id]}
+          onChange={(hex) => setColor(palette.id, hex)}
+          onClose={closePalette}
+          style={palette.style}
+        />
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 "use client";
-// 메인 홈: 상단 바 → 타이틀 → 역량 구슬 7개 → 선택한 역량의 경험 결과물 카드 → 역량 탭
+// 메인 홈: 상단 바 → 타이틀 → 역량 물감 7개 → 선택한 역량의 경험 결과물 카드 → 역량 탭
 import { useCallback, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
@@ -11,7 +11,7 @@ import { useAppStore } from "@/lib/store/useAppStore";
 import { DotsWordmark } from "@/components/brand/DotsLogo";
 import ThemeToggle from "@/components/brand/ThemeToggle";
 import FeedbackButton from "@/components/feedback/FeedbackButton";
-import OrbGroup from "./orbs/OrbGroup";
+import PaintGroup from "./paint/PaintGroup";
 import ExperienceDeck from "./cards/ExperienceDeck";
 import CompetencyTabs from "./cards/CompetencyTabs";
 import EmptyCompetency from "./cards/EmptyCompetency";
@@ -22,7 +22,7 @@ function useShowcase() {
   const experiences = useAppStore((s) => s.experiences);
   return useMemo(() => {
     const done = order.map((id) => experiences[id]).flatMap((e) => (e ? [toShowcase(e)].filter((x): x is ShowcaseExperience => !!x) : []));
-    // 구슬 숫자는 내 경험만 센다 (예시는 반영하지 않음)
+    // 물감 숫자는 내 경험만 센다 (예시는 반영하지 않음)
     const counts = Object.fromEntries(
       COMPETENCIES.map((c) => [c.id, done.filter((d) => d.matches.some((m) => m.competencyId === c.id)).length]),
     ) as Record<CompetencyId, number>;
@@ -33,7 +33,7 @@ function useShowcase() {
 export default function HomePage() {
   const { done, counts, showExamples } = useShowcase();
   const [selected, setSelected] = useState<CompetencyId>(() => COMPETENCIES.find((c) => counts[c.id] > 0)?.id ?? COMPETENCIES[0].id);
-  // 구슬 선택은 바로 반영하고, 큰 카드 영역은 낮은 우선순위로 다시 그려 넘기기·호버가 끊기지 않게 한다
+  // 물감 선택은 바로 반영하고, 큰 카드 영역은 낮은 우선순위로 다시 그려 넘기기·호버가 끊기지 않게 한다
   const [cardCompetency, setCardCompetency] = useState(selected);
   const [, startTransition] = useTransition();
   const select = useCallback((id: CompetencyId) => {
@@ -74,19 +74,26 @@ export default function HomePage() {
             <br />
             비어 있는 역량은 다음에 꺼낼 경험을 알려줘요.
           </p>
+          {/* 물감 한 줄 모양 버튼: 모양(mask) 위에 버튼 파랑을 칠하고 빛·그늘(shade)을 겹친다. 상태는 globals.css의 .paint-cta */}
           <Link
             href={href("/work?new=1")}
-            className="press rainbow-cta mt-9 inline-flex min-h-12 items-center gap-2 rounded-lg px-6 text-base font-semibold"
+            className="paint-cta mt-8 inline-flex h-[65px] w-[210px] items-center justify-center gap-1.5 rounded-[20px] text-base font-bold text-on-primary"
           >
-            경험 정리하기
-            <ArrowRight className="size-4" aria-hidden />
+            <span aria-hidden className="paint-cta-art absolute inset-0 block">
+              <span className="paint-cta-fill absolute inset-0 block bg-primary-fill" />
+              <img src="/paint/cta-shade.webp" alt="" draggable={false} className="absolute inset-0 size-full select-none" />
+            </span>
+            <span className="relative inline-flex items-center gap-1.5 [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]">
+              경험 정리하기
+              <ArrowRight className="size-4" aria-hidden />
+            </span>
           </Link>
         </section>
 
-        {/* 역량 구슬 7개 */}
+        {/* 역량 물감 7개 */}
         <section aria-label="역량" className="pb-10 md:pt-4 md:pb-14">
           <h2 className="sr-only">역량</h2>
-          <OrbGroup selected={selected} counts={counts} onSelect={select} />
+          <PaintGroup selected={selected} counts={counts} onSelect={select} />
         </section>
 
         {/* 경험 결과물 카드 */}

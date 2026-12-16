@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { competency } from "@/lib/domain/competencies";
 import type { CompetencyId } from "@/lib/domain/types";
-import GlassOrb from "../orbs/GlassOrb";
+import { PaintShape } from "../paint/PaintBlob";
 import { href } from "@/lib/mode";
 
 // 문구: ux-writing 스킬로 작성, 사용자가 B안 선택
@@ -10,8 +10,8 @@ export default function EmptyCompetency({ competencyId }: { competencyId: Compet
   const c = competency(competencyId);
   return (
     <div className="card-in flex flex-col items-center rounded-xl border border-dashed border-line-strong bg-surface px-6 py-12 text-center">
-      <div className="w-20" aria-hidden>
-        <GlassOrb competencyId={competencyId} name="" count={0} selected={false} compact />
+      <div className="relative size-20" aria-hidden>
+        <PaintShape competencyId={competencyId} color="" empty />
       </div>
       <p className="mt-5 text-sm font-medium text-ink-faint">{c.name}</p>
       <h3 className="mt-1 text-lg font-semibold break-keep">이 역량을 채울 경험을 찾아볼까요?</h3>
