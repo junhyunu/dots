@@ -2,7 +2,6 @@
 // 메인 홈: 상단 바 → 타이틀 → 역량 물감 7개 → 선택한 역량의 경험 결과물 카드 → 역량 탭
 import { useCallback, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { Outfit } from "next/font/google";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { EXAMPLES } from "@/content/examples";
 import { COMPETENCIES } from "@/lib/domain/competencies";
@@ -10,12 +9,11 @@ import { itemsFor, toShowcase, type ShowcaseExperience } from "@/lib/domain/show
 import type { CompetencyId } from "@/lib/domain/types";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { DotsWordmark } from "@/components/brand/DotsLogo";
+import { outfit } from "@/lib/fonts";
 import ThemeToggle from "@/components/brand/ThemeToggle";
 import FeedbackButton from "@/components/feedback/FeedbackButton";
 import PaintGroup from "./paint/PaintGroup";
 
-// 홈 타이틀 전용 영어 글꼴(한글 없음). 물감이 강해서 글자는 가늘고 고르게: 굵기 400 하나만 (2026-12-16 사용자 결정)
-const outfit = Outfit({ subsets: ["latin"], weight: "400", display: "swap" });
 import ExperienceDeck from "./cards/ExperienceDeck";
 import CompetencyTabs from "./cards/CompetencyTabs";
 import EmptyCompetency from "./cards/EmptyCompetency";
@@ -49,7 +47,7 @@ export default function HomePage() {
   return (
     <div className="min-h-dvh">
       {/* 상단 바: 로고 + 서비스명 / 의견 남기기 · 테마 전환. 아이콘은 PC 24px(로고 글자와 맞춤)·휴대폰 20px (2026-11-04 사용자 결정) */}
-      <header className="sticky top-(--top-offset) z-20 border-b border-line bg-bg/85 backdrop-blur">
+      <header className="sticky top-(--top-offset) z-20 bg-bg/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href={href("/")} aria-label="Dots 닷츠 홈" className="flex min-h-11 items-center rounded-lg">
             <DotsWordmark large />
@@ -62,8 +60,8 @@ export default function HomePage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* 중앙 상단: 영어 타이틀(Outfit) + 한글 한 줄 */}
-        <section aria-labelledby="hero-title" className="flex flex-col items-center pb-12 pt-16 text-center sm:pb-16 sm:pt-24">
+        {/* 중앙 상단: 영어 타이틀(Outfit 400, 물감이 강해서 글자는 가늘고 고르게) + 한글 한 줄 */}
+        <section aria-labelledby="hero-title" className="flex flex-col items-center pt-10 pb-18 text-center sm:pt-12 sm:pb-28">
           <p className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-sm text-ink-soft">
             <Sparkles className="size-3.5" aria-hidden />
             자기소개서·면접 경험 정리
