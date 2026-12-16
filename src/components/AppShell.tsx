@@ -23,12 +23,12 @@ const SEARCH_MIN = 5;
 
 
 // 경험 줄 왼쪽 표시: 서류 아이콘 대신 작은 점(경험 하나 = 점 하나, 2026-12-16 사용자 결정).
-// 평소 회색, 지금 보고 있는 줄은 그 줄 글자색(파랑)을 따른다. 파란 점은 "다음 할 일" 표시라 평소엔 쓰지 않는다.
+// 평소 옅은 회색(disabled 토큰, 글자만큼 진하면 점이 먼저 보여서), 지금 보고 있는 줄은 그 줄 글자색(파랑)을 따른다. 파란 점은 "다음 할 일" 표시라 평소엔 쓰지 않는다.
 // 16px 칸은 그대로 두어 경험명 시작 위치가 바뀌지 않게 하고, 경험명 첫 줄 높이(1lh)의 가운데에 놓는다
 function ExperienceDot({ active = false }: { active?: boolean }) {
   return (
     <span aria-hidden className="flex h-[1lh] w-4 shrink-0 items-center justify-center text-[15px] leading-snug">
-      <span className={`size-1.5 rounded-full ${active ? "bg-current" : "bg-ink-faint"}`} />
+      <span className={`size-1.5 rounded-full ${active ? "bg-current" : "bg-disabled"}`} />
     </span>
   );
 }
